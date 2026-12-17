@@ -54,7 +54,6 @@ task.spawn(function()
 end)
 local T, ModeDisplay
 T, ModeDisplay = (function()
-    local LANGUAGE_LABELS = { "English", "ไทย" }
     local LANG_CODE = { ["English"] = "en", ["ไทย"] = "th" }
     local function NormalizeLanguage(value)
         if value == nil then
@@ -80,9 +79,6 @@ T, ModeDisplay = (function()
         return LANG_CODE[_G.Language] or "en"
     end
     local LangTable = {
-        ["ann.copied"] = { en = "DC link copied", th = "คัดลอกลิงก์ Discord แล้ว" },
-        ["ann.copy"] = { en = "Copy DC Link", th = "คัดลอกลิงก์ Discord" },
-        ["ann.dc"] = { en = "DC Server", th = "เซิร์ฟเวอร์ Discord" },
         ["auto.buso"] = { en = "Auto Buso (Haki)", th = "เปิดฮาคิเกราะ (Buso) ออโต้" },
         ["auto.fast"] = { en = "Auto Fast Mode", th = "โหมดเร็วออโต้" },
         ["auto.full"] = { en = "Full Auto Leviathan", th = "ออโต้ลีวายาธานเต็มระบบ" },
@@ -151,8 +147,6 @@ T, ModeDisplay = (function()
         ["hunt.skip.unselected"] = { en = "Skipped an unselected sea event", th = "ข้ามอีเวนต์ทะเลที่ไม่ได้เลือก" },
         ["info.ui"] = { en = "Info Display UI", th = "แผงแสดงข้อมูล" },
         ["info.ui.desc"] = { en = "Show live info overlay at top", th = "แสดงข้อมูลสดๆ ไว้ด้านบนหน้าจอ" },
-        ["language"] = { en = "Language", th = "ภาษา" },
-        ["language.desc"] = { en = "Interface language. You can also switch it live from the executor with getgenv().language = \"ไทย\"", th = "ภาษาของอินเทอร์เฟซ เปลี่ยนสดจาก executor ได้ด้วย getgenv().language = \"ไทย\"" },
         ["menu.keybind"] = { en = "Menu Keybind", th = "ปุ่มลัดเปิดเมนู" },
         ["mode.captain"] = { en = "Captain", th = "กัปตัน" },
         ["mode.follower"] = { en = "Follower", th = "ลูกเรือ" },
@@ -201,7 +195,6 @@ T, ModeDisplay = (function()
         ["status.stopped"] = { en = "Stopped", th = "หยุดแล้ว" },
         ["status.target"] = { en = "Target Status", th = "สถานะเป้าหมาย" },
         ["stop.btn"] = { en = "Stop", th = "หยุด" },
-        ["tab.announcement"] = { en = "Announcement", th = "ประกาศ" },
         ["tab.combat"] = { en = "Combat", th = "การต่อสู้" },
         ["tab.config"] = { en = "Config", th = "ตั้งค่า" },
         ["tab.craft"] = { en = "Misc", th = "อื่น ๆ" },
@@ -234,10 +227,29 @@ T, ModeDisplay = (function()
         ["enchant.spawn.cancelled"] = { en = "Tiki spawn NPC tween was cancelled or did not reach the target", th = "การเดินทางไปหา NPC จุดเกิดที่ Tiki ถูกยกเลิก หรือไปไม่ถึง" },
         ["enchant.status"] = { en = "Auto Enchant Status", th = "สถานะเอนชาตออโต้" },
         ["ui.bribe"] = { en = "Bribe", th = "สินบน" },
-        ["ui.floatingball"] = { en = "Floating Button", th = "ปุ่มลอย" },
-        ["ui.floatingball.desc"] = { en = "Draggable button shown while the menu is closed; click it to reopen", th = "ปุ่มที่ลากได้ จะโผล่ตอนปิดเมนู กดเพื่อเปิดเมนูกลับมา" },
-        ["sec.menu"] = { en = "Menu", th = "เมนู" },
-        ["ui.menukey"] = { en = "Menu Hotkey", th = "ปุ่มลัดเปิด/ปิดเมนู" },
+        ["sec.links"] = { en = "Links", th = "ลิงค์" },
+        ["sec.settings"] = { en = "Settings", th = "ตั้งค่า" },
+        ["ann.join"] = { en = "Join our server", th = "เข้าร่วมเซิร์ฟเวอร์ของเรา" },
+        ["ann.copy"] = { en = "Copy Discord invite link", th = "คัดลอกลิงค์ Discord" },
+        ["ann.copied"] = { en = "Discord link copied", th = "คัดลอกลิงค์ Discord แล้ว" },
+        ["ui.language"] = { en = "เปลี่ยนเป็นภาษาไทย (Switch To Thai)", th = "Switch to English" },
+        ["ui.menukey"] = { en = "Toggle UI Key", th = "ปุ่มเปิดปิด ui" },
+        ["ui.menukey.mouse"] = { en = "Mouse buttons can't be used here. Pick a keyboard key.", th = "ใช้ปุ่มเมาส์ไม่ได้ กรุณาเลือกปุ่มบนคีย์บอร์ด" },
+            ["ui.theme"] = { en = "Select Theme", th = "เลือกธีม" },
+        ["cfg.save"] = { en = "Save Config", th = "บันทึกการตั้งค่า" },
+        ["cfg.load"] = { en = "Load Config", th = "โหลดการตั้งค่า" },
+        ["cfg.saved"] = { en = "Saved", th = "บันทึกแล้ว" },
+        ["cfg.loaded"] = { en = "Loaded", th = "โหลดเสร็จแล้ว" },
+        ["cfg.failed"] = { en = "Could not save. This executor may not support files.", th = "บันทึกไม่สำเร็จ ตัวรันนี้อาจไม่รองรับการเขียนไฟล์" },
+        ["cfg.nofile"] = { en = "No saved config yet. Press Save Config first.", th = "ยังไม่มีการตั้งค่าที่บันทึกไว้ กดบันทึกการตั้งค่าก่อน" },
+        ["lib.close.title"] = { en = "Close Script", th = "ปิดสคริปต์" },
+        ["lib.close.content"] = { en = "Are you sure you want to close this script? Everything will be turned off and you will need to run it again.", th = "แน่ใจหรือไม่ว่าจะปิดสคริปต์? ทุกฟังก์ชันจะถูกปิด และต้องรันสคริปต์ใหม่อีกครั้ง" },
+        ["lib.cancel"] = { en = "Cancel", th = "ยกเลิก" },
+        ["lib.close"] = { en = "Close", th = "ปิด" },
+        ["lib.hidden"] = { en = "Window hidden", th = "ซ่อนหน้าต่างแล้ว" },
+        ["lib.reopen"] = { en = "Press %s to open it again", th = "กด %s เพื่อเปิดอีกครั้ง" },
+        ["lib.search"] = { en = "Search", th = "ค้นหา" },
+        ["lib.anonymous"] = { en = "Anonymous", th = "ไม่ระบุชื่อ" },
         ["sec.profile"] = { en = "Profiles", th = "โปรไฟล์" },
         ["profile.name"] = { en = "Profile Name", th = "ชื่อโปรไฟล์" },
         ["profile.list"] = { en = "Saved Profiles", th = "โปรไฟล์ที่บันทึกไว้" },
@@ -322,6 +334,17 @@ T, ModeDisplay = (function()
         end
         return entry[LanguageCode()] or entry.en or key
     end
+    _G.SiliconHub_LocalOption = function(value, options)
+        for _, entry in pairs(LangTable) do
+            if entry.en == value or entry.th == value then
+                local text = entry[LanguageCode()] or entry.en
+                if table.find(options, text) then
+                    return text
+                end
+            end
+        end
+        return nil
+    end
     local function ModeDisplay()
         return (_G.Mode == "Captain") and T("mode.captain") or T("mode.follower")
     end
@@ -343,7 +366,6 @@ T, ModeDisplay = (function()
     if getgenv then
         getgenv().language = _G.Language
     end
-    _G.SiliconHub_LanguageLabels = LANGUAGE_LABELS
     _G.SiliconHub_NormalizeLanguage = NormalizeLanguage
     _G.SiliconHub_LanguageCode = LanguageCode
     return T, ModeDisplay
@@ -803,6 +825,7 @@ local ConfigKeys = {
     "WebhookSendEnchantResult",
     "ShowInfoUI",
     "SiliconHub_MenuKey",
+    "SiliconHub_Theme",
 }
 function EnsureConfigFolder()
     if typeof(isfolder) == "function" and typeof(makefolder) == "function" then
@@ -6233,6 +6256,17 @@ local InfoUI = {
         bad = Color3.fromRGB(248, 113, 113),
         info = Color3.fromRGB(10, 132, 255),
         idle = Color3.fromRGB(110, 116, 132),
+        glass = Color3.fromRGB(16, 18, 24),
+        shade = Color3.fromRGB(196, 198, 210),
+        card = Color3.new(1, 1, 1),
+        stroke = Color3.new(1, 1, 1),
+        track = Color3.new(1, 1, 1),
+        glassT = 0.14,
+        sheenT = 0.88,
+        cardT = 0.945,
+        cardStrokeT = 0.74,
+        strokeT = 0.3,
+        trackT = 0.84,
     },
 }
 function InfoUI.New(class, props, parent)
@@ -6256,7 +6290,7 @@ function InfoUI.Font(weight)
 end
 function InfoUI.Rim(inst, transparency)
     return InfoUI.New("UIStroke", {
-        Color = Color3.new(1, 1, 1),
+        Color = InfoUI.C.stroke,
         Thickness = 1,
         Transparency = transparency,
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
@@ -6265,12 +6299,22 @@ end
 
 function InfoUI.Card(props, parent)
     local Card = InfoUI.New("Frame", props, parent)
-    Card.BackgroundColor3 = Color3.new(1, 1, 1)
-    Card.BackgroundTransparency = 0.945
+    Card.BackgroundColor3 = InfoUI.C.card
+    Card.BackgroundTransparency = InfoUI.C.cardT
     Card.BorderSizePixel = 0
     InfoUI.Round(Card, 12)
-    InfoUI.Rim(Card, 0.86)
+    InfoUI.Rim(Card, 1 - (1 - InfoUI.C.cardStrokeT) * 0.54)
     return Card
+end
+
+function InfoUI.Glass()
+    local C = InfoUI.C
+    local function at(pos, sheen)
+        local shade = Color3.new(1, 1, 1):Lerp(C.shade, pos)
+        local base = Color3.new(C.glass.R * shade.R, C.glass.G * shade.G, C.glass.B * shade.B)
+        return ColorSequenceKeypoint.new(pos, base:Lerp(Color3.new(1, 1, 1), (1 - C.sheenT) * sheen))
+    end
+    return ColorSequence.new({ at(0, 1), at(0.35, 0.25), at(0.6, 0), at(1, 0) })
 end
 function InfoUI.Tween(inst, props, time)
     pcall(function()
@@ -6388,7 +6432,7 @@ function CreateInfoUI()
     G.Main = InfoUI.New("Frame", {
         Name = "Main",
         BackgroundColor3 = Color3.new(1, 1, 1),
-        BackgroundTransparency = 0.14,
+        BackgroundTransparency = C.glassT,
         BorderSizePixel = 0,
         AnchorPoint = Vector2.new(0.5, 0),
         Position = InfoUI.SavedPos or UDim2.new(0.5, 0, 0, -10),
@@ -6399,12 +6443,7 @@ function CreateInfoUI()
     InfoUI.Round(G.Main, 18)
     InfoUI.New("UIGradient", {
         Rotation = 90,
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(45, 46, 52)),
-            ColorSequenceKeypoint.new(0.35, Color3.fromRGB(22, 24, 30)),
-            ColorSequenceKeypoint.new(0.6, Color3.fromRGB(14, 16, 21)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 14, 20)),
-        }),
+        Color = InfoUI.Glass(),
     }, G.Main)
     InfoUI.New("UIGradient", {
         Rotation = 60,
@@ -6413,7 +6452,7 @@ function CreateInfoUI()
             NumberSequenceKeypoint.new(0.5, 0.8),
             NumberSequenceKeypoint.new(1, 0.5),
         }),
-    }, InfoUI.Rim(G.Main, 0.3))
+    }, InfoUI.Rim(G.Main, C.strokeT))
     InfoUI.New("UIPadding", {
         PaddingTop = UDim.new(0, 12),
         PaddingBottom = UDim.new(0, 12),
@@ -6432,7 +6471,7 @@ function CreateInfoUI()
         Active = true,
     }, G.Main)
     InfoUI.New("UIGradient", {
-        Color = ColorSequence.new(C.text, Color3.fromRGB(134, 191, 250)),
+        Color = ColorSequence.new(C.text, C.text:Lerp(C.accent, 0.45)),
     }, InfoUI.New("TextLabel", {
         BackgroundTransparency = 1,
         Position = UDim2.new(0, 4, 0, 0),
@@ -6504,8 +6543,8 @@ function CreateInfoUI()
     InfoUI.MakeRow(4, "heart")
     G.BarBack = InfoUI.New("Frame", {
         Name = "LvBar",
-        BackgroundColor3 = Color3.new(1, 1, 1),
-        BackgroundTransparency = 0.84,
+        BackgroundColor3 = C.track,
+        BackgroundTransparency = C.trackT,
         BorderSizePixel = 0,
         Position = UDim2.new(0, 0, 0, 31),
         Size = UDim2.new(1, 0, 0, 5),
@@ -6674,6 +6713,30 @@ local function DestroyInfoUI(closed)
         pcall(function()
             G.Screen:Destroy()
         end)
+    end
+end
+
+function InfoUI.SetTheme(theme)
+    if type(theme) ~= "table" then
+        return
+    end
+    local C = InfoUI.C
+    for ours, theirs in pairs({
+        accent = "Accent", accent2 = "Accent2", info = "Accent",
+        text = "Text", muted = "SubText", idle = "Placeholder",
+        good = "Success", warn = "Warning", bad = "Error",
+        glass = "Glass", shade = "GlassShade", card = "Element", stroke = "Stroke", track = "Track",
+        glassT = "GlassT", sheenT = "SheenT", cardT = "ElementT",
+        cardStrokeT = "ElementStrokeT", strokeT = "StrokeT", trackT = "TrackT",
+    }) do
+        if theme[theirs] ~= nil then
+            C[ours] = theme[theirs]
+        end
+    end
+    if InfoUI.Gui then
+        InfoUI.SavedPos = InfoUI.SavedPos or UDim2.new(0.5, 0, 0, 12)
+        DestroyInfoUI()
+        CreateInfoUI()
     end
 end
 task.spawn(function()
@@ -7797,12 +7860,7 @@ do
         return
     end
     WindUI = lib
-    if type(WindUI.Strings) == "table" then
-        WindUI.Strings.Hidden = "Menu hidden"
-        WindUI.Strings.Reopen = "Press %s to reopen"
-    end
 end
-local LANGUAGE_LABELS = _G.SiliconHub_LanguageLabels or { "English", "ไทย" }
 local function NormalizeLanguage(value)
     local norm = _G.SiliconHub_NormalizeLanguage
     if norm then
@@ -7815,21 +7873,45 @@ _G.Language = (_G.SiliconHub_LangFromLoader and getgenv and NormalizeLanguage(ge
 if getgenv and not _G.SiliconHub_LangFromLoader then
     getgenv().language = _G.Language
 end
-if type(_G.SiliconHub_MenuKey) ~= "string" or _G.SiliconHub_MenuKey == "" then
+
+if type(_G.SiliconHub_MenuKey) ~= "string" or _G.SiliconHub_MenuKey == ""
+    or _G.SiliconHub_MenuKey == "None" or _G.SiliconHub_MenuKey == "Unknown" then
     _G.SiliconHub_MenuKey = "G"
 end
+local function ApplyLibraryStrings()
+    local strings = WindUI.Strings
+    if type(strings) ~= "table" then return end
+    strings.CloseTitle = T("lib.close.title")
+    strings.CloseContent = T("lib.close.content")
+    strings.Cancel = T("lib.cancel")
+    strings.Close = T("lib.close")
+    strings.Hidden = T("lib.hidden")
+    strings.Reopen = T("lib.reopen")
+    strings.Search = T("lib.search")
+    strings.Anonymous = T("lib.anonymous")
+end
+pcall(ApplyLibraryStrings)
+local ThemeList = {}
+for name in pairs(WindUI:GetThemes()) do
+    ThemeList[#ThemeList + 1] = name
+end
+table.sort(ThemeList)
+if not table.find(ThemeList, _G.SiliconHub_Theme) then
+    _G.SiliconHub_Theme = "Dark"
+end
+pcall(InfoUI.SetTheme, WindUI:GetThemes()[_G.SiliconHub_Theme])
 local Window = WindUI:CreateWindow({
     Title = "Silicon Hub | Leviathan",
-    Author = "by charin",
+    Author = "by Charin",
     Folder = "AutoLeviathanES",
     Size = UDim2.fromOffset(600, 440),
-    Theme = "Dark",
+    Theme = _G.SiliconHub_Theme,
     ToggleKey = _G.SiliconHub_MenuKey,
     OpenButton = {
         Title = "Auto Leviathan",
         CornerRadius = UDim.new(1, 0),
         StrokeThickness = 3,
-        Enabled = _G.SiliconHub_FloatingBall ~= false,
+        Enabled = true,
         OnlyMobile = false,
         Draggable = true,
         OnlyIcon = false,
@@ -7855,15 +7937,6 @@ Window:OnDestroy(function()
 end)
 local InputService = game:GetService("UserInputService")
 do
-    local openButtonEnabled = _G.SiliconHub_FloatingBall ~= false
-    _G.SiliconHub_SetFloatingBall = function(enabled)
-        enabled = enabled == true
-        if enabled ~= openButtonEnabled then
-            openButtonEnabled = enabled
-            Window:EditOpenButton({ Enabled = enabled })
-        end
-    end
-
     local camera = workspace.CurrentCamera
     if camera and InputService.TouchEnabled and not InputService.KeyboardEnabled then
         local last = camera.ViewportSize
@@ -7886,7 +7959,18 @@ do
     end
 end
 
-local UI = { Options = {} }
+local function ApplySearchText()
+    for _, d in ipairs(Window.ScreenGui:GetDescendants()) do
+        if d:IsA("TextBox") then
+            local word, dots = d.PlaceholderText:match("^(.-)(%.*)$")
+            if word == "Search" or word == "ค้นหา" then
+                d.PlaceholderText = T("lib.search") .. dots
+            end
+        end
+    end
+end
+
+local UI = { Options = {}, Relabel = {} }
 do
     local function Call(fn, ...)
         if type(fn) ~= "function" then
@@ -7912,7 +7996,7 @@ do
                 if value ~= nil and table.find(D.Values, value) then
                     return value
                 end
-                return nil
+                return value ~= nil and _G.SiliconHub_LocalOption(value, D.Values) or nil
             end
             local map = {}
             if type(value) == "table" then
@@ -7968,6 +8052,9 @@ do
                     return
                 end
                 D.Value = clean
+                if not D.Multi and clean ~= value then
+                    Sync()
+                end
                 Fire()
             end,
         })
@@ -8009,7 +8096,7 @@ do
             return WrapHost(raw:Section({ Title = title }))
         end
         function host:AddParagraph(cfg)
-            return raw:Paragraph({ Title = cfg.Title, Desc = cfg.Content })
+            return raw:Paragraph({ Title = cfg.Title, Desc = cfg.Content, Buttons = cfg.Buttons })
         end
         function host:AddButton(cfg)
             return raw:Button({ Title = cfg.Title, Desc = cfg.Description, Callback = cfg.Callback })
@@ -8068,7 +8155,6 @@ local Tabs = {
     Enchant  = UI:AddTab({ Title = T("tab.enchant"), Icon = "wand-2" }),
     Webhook  = UI:AddTab({ Title = T("tab.webhook"), Icon = "link" }),
     Config   = UI:AddTab({ Title = T("tab.config"), Icon = "settings" }),
-    Announce = UI:AddTab({ Title = T("tab.announcement"), Icon = "megaphone" }),
 }
 local function SendNotify(title, content)
     pcall(function()
@@ -8090,7 +8176,6 @@ local TabKeys = {
     { tab = Tabs.Enchant, key = "tab.enchant" },
     { tab = Tabs.Webhook, key = "tab.webhook" },
     { tab = Tabs.Config, key = "tab.config" },
-    { tab = Tabs.Announce, key = "tab.announcement" },
 }
 local function SetSectionTitle(section, key)
     section:SetTitle(T(key))
@@ -10949,9 +11034,37 @@ do
     end)
 end
 do
-    local LanguageSection = Tabs.Config:AddSection(T("language"))
-    SectionKeys[#SectionKeys + 1] = { element = LanguageSection, key = "language" }
-    local LanguageDropdown
+    local INVITE_URL = "https://discord.gg/kc5RGnd5Wb"
+    local LinkSection = Tabs.Config:AddSection(T("sec.links"))
+    SectionKeys[#SectionKeys + 1] = { element = LinkSection, key = "sec.links" }
+    local function InviteText()
+        return T("ann.join") .. "\n" .. INVITE_URL
+    end
+    local InvitePara = LinkSection:AddParagraph({
+        Title = "Silicon Hub",
+        Content = InviteText(),
+        Buttons = {{
+            Title = T("ann.copy"),
+            Callback = function()
+                pcall(setclipboard, INVITE_URL)
+                SendNotify(T("notify.title"), T("ann.copied"))
+            end,
+        }},
+    })
+    UI.Relabel[#UI.Relabel + 1] = function()
+        InvitePara:SetDesc(InviteText())
+        for _, d in ipairs(InvitePara.ElementFrame:GetDescendants()) do
+            local label = d:IsA("TextButton") and d.Name == "Button" and d:FindFirstChildWhichIsA("TextLabel")
+            if label then
+                label.Text = T("ann.copy")
+            end
+        end
+    end
+
+    local SettingsSection = Tabs.Config:AddSection(T("sec.settings"))
+    SectionKeys[#SectionKeys + 1] = { element = SettingsSection, key = "sec.settings" }
+    local RefreshProfiles, ProfileDropdown
+    local LanguageToggle
     local function SetLanguage(normalized)
         if not normalized or normalized == _G.Language then
             return false
@@ -10967,8 +11080,8 @@ do
             pcall(function() writefile("SILICON_HUB/language.txt", code) end)
         end
         pcall(function()
-            if LanguageDropdown then
-                LanguageDropdown:SetValue(normalized)
+            if LanguageToggle then
+                LanguageToggle:Set(normalized == "ไทย", false)
             end
         end)
         SaveConfig()
@@ -10979,14 +11092,12 @@ do
     if getgenv and not getgenv().language then
         getgenv().language = _G.Language
     end
-    LanguageDropdown = LanguageSection:AddDropdown("language", {
-        Title = T("language"),
-        Description = T("language.desc"),
-        Values = LANGUAGE_LABELS,
-        Default = _G.Language,
-        Multi = false,
-        Callback = function(Value)
-            SetLanguage(NormalizeLanguage(Value))
+    LanguageToggle = SettingsSection:AddToggle("ui.language", {
+        Title = T("ui.language"),
+        Default = _G.Language == "ไทย",
+        NoFlag = true,
+        Callback = function(thai)
+            SetLanguage(thai and "ไทย" or "English")
         end,
     })
     task.spawn(function()
@@ -11000,21 +11111,8 @@ do
         end
     end)
     do
-        local MenuSection = Tabs.Config:AddSection(T("sec.menu"))
-        SectionKeys[#SectionKeys + 1] = { element = MenuSection, key = "sec.menu" }
-        MenuSection:AddToggle("ui.floatingball", {
-            Title = T("ui.floatingball"),
-            Description = T("ui.floatingball.desc"),
-            Default = _G.SiliconHub_FloatingBall ~= false,
-            Callback = function(Value)
-                _G.SiliconHub_FloatingBall = Value
-                if _G.SiliconHub_SetFloatingBall then
-                    pcall(_G.SiliconHub_SetFloatingBall, Value)
-                end
-            end,
-        })
         local MenuKeybind
-        MenuKeybind = MenuSection:AddKeybind("ui.menukey", {
+        MenuKeybind = SettingsSection:AddKeybind("ui.menukey", {
             Title = T("ui.menukey"),
             Default = _G.SiliconHub_MenuKey,
             NoFlag = true,
@@ -11023,6 +11121,11 @@ do
                     return
                 end
                 if key:sub(1, 5) == "Mouse" then
+                    task.defer(function() MenuKeybind:SetValue(_G.SiliconHub_MenuKey) end)
+                    SendNotify(T("notify.title"), T("ui.menukey.mouse"))
+                    return
+                end
+                if key == "None" or key == "Unknown" then
                     task.defer(function() MenuKeybind:SetValue(_G.SiliconHub_MenuKey) end)
                     return
                 end
@@ -11034,17 +11137,51 @@ do
                 end)
             end,
         })
+        SettingsSection:AddDropdown("ui.theme", {
+            Title = T("ui.theme"),
+            Values = ThemeList,
+            Default = _G.SiliconHub_Theme,
+            Multi = false,
+            Callback = function(name)
+                if name then
+                    _G.SiliconHub_Theme = name
+                    WindUI:SetTheme(name)
+                    pcall(InfoUI.SetTheme, WindUI:GetThemes()[name])
+                    SaveConfig()
+                end
+            end,
+        })
+        local SAVED_NAME = "Saved Config"
+        local SaveConfigButton = SettingsSection:AddButton({
+            Title = T("cfg.save"),
+            Callback = function()
+                local saved = Window.ConfigManager:CreateConfig(SAVED_NAME):Save()
+                if saved then
+                    pcall(RefreshProfiles, ProfileDropdown.Value)
+                end
+                SendNotify(T("cfg.save"), T(saved and "cfg.saved" or "cfg.failed"))
+            end,
+        })
+        ButtonKeys[#ButtonKeys + 1] = { element = SaveConfigButton, key = "cfg.save" }
+        local LoadConfigButton = SettingsSection:AddButton({
+            Title = T("cfg.load"),
+            Callback = function()
+                local loaded = Window.ConfigManager:CreateConfig(SAVED_NAME):Load()
+                SendNotify(T("cfg.load"), T(loaded and "cfg.loaded" or "cfg.nofile"))
+            end,
+        })
+        ButtonKeys[#ButtonKeys + 1] = { element = LoadConfigButton, key = "cfg.load" }
     end
     do
         local Profiles = Window.ConfigManager
         local ProfileSection = Tabs.Config:AddSection(T("sec.profile"))
         SectionKeys[#SectionKeys + 1] = { element = ProfileSection, key = "sec.profile" }
         local ready = false
-        local NameInput, ProfileDropdown, AutoloadToggle
+        local NameInput, AutoloadToggle
         local function Notice(key, name)
             SendNotify(T("sec.profile"), T(key) .. (name and (": " .. name) or ""))
         end
-        local function RefreshProfiles(selected)
+        RefreshProfiles = function(selected)
             ProfileDropdown:SetValues(Profiles:AllConfigs())
             ProfileDropdown:SetValue(selected)
         end
@@ -11206,7 +11343,7 @@ do
         end
         return "{\n" .. table.concat(parts, ",\n") .. ",\n" .. string.rep("    ", indent) .. "}"
     end
-    local ExportButton = Tabs.Config:AddButton({
+    local ExportButton = SettingsSection:AddButton({
         Title = T("cfg.export"),
         Description = T("cfg.export.desc"),
         Callback = function()
@@ -11229,21 +11366,6 @@ do
         end,
     })
     ButtonKeys[#ButtonKeys + 1] = { element = ExportButton, key = "cfg.export", desc = "cfg.export.desc" }
-end
-do
-    local DiscordPara = Tabs.Announce:AddParagraph({
-        Title = T("ann.dc"),
-        Content = "Silicon Hub",
-    })
-    ParagraphKeys[#ParagraphKeys + 1] = { element = DiscordPara, title = "ann.dc" }
-    local CopyButton = Tabs.Announce:AddButton({
-        Title = T("ann.copy"),
-        Callback = function()
-            pcall(setclipboard, "https://discord.gg/kc5RGnd5Wb")
-            SendNotify(T("notify.title"), T("ann.copied"))
-        end,
-    })
-    ButtonKeys[#ButtonKeys + 1] = { element = CopyButton, key = "ann.copy" }
 end
 ApplyLanguage = function()
     for _, item in ipairs(TabKeys) do
@@ -11318,6 +11440,11 @@ ApplyLanguage = function()
             V.Refresh()
         end
     end)
+    pcall(ApplyLibraryStrings)
+    pcall(ApplySearchText)
+    for _, fn in ipairs(UI.Relabel) do
+        pcall(fn)
+    end
 end
 UpdateModeLocks()
 RefreshPlayerList()
