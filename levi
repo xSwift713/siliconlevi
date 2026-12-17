@@ -240,9 +240,16 @@ T, ModeDisplay = (function()
         ["cfg.load"] = { en = "Load Config", th = "โหลดการตั้งค่า" },
         ["cfg.saved"] = { en = "Saved", th = "บันทึกแล้ว" },
         ["cfg.loaded"] = { en = "Loaded", th = "โหลดเสร็จแล้ว" },
-        ["cfg.failed"] = { en = "Could not save. This executor may not support files.", th = "บันทึกไม่สำเร็จ ตัวรันนี้อาจไม่รองรับการเขียนไฟล์" },
-        ["cfg.nofile"] = { en = "No saved config yet. Press Save Config first.", th = "ยังไม่มีการตั้งค่าที่บันทึกไว้ กดบันทึกการตั้งค่าก่อน" },
-        ["lib.close.title"] = { en = "Close Script", th = "ปิดสคริปต์" },
+        ["cfg.name"] = { en = "Config Name", th = "ชื่อการตั้งค่า" },
+    ["cfg.name.desc"] = { en = "Type a name, then press Save Config", th = "พิมพ์ชื่อก่อน แล้วกดบันทึกการตั้งค่า" },
+    ["cfg.list"] = { en = "Select Config", th = "เลือกการตั้งค่าที่บันทึกไว้" },
+    ["cfg.list.desc"] = { en = "Picking a name loads its settings. Only this account's configs are listed.", th = "เลือกชื่อแล้วโหลดให้ทันที แสดงเฉพาะของบัญชีนี้" },
+    ["cfg.delete"] = { en = "Delete Selected Config", th = "ลบการตั้งค่าที่เลือก" },
+    ["cfg.deleted"] = { en = "Deleted", th = "ลบแล้ว" },
+    ["cfg.noname"] = { en = "Type a config name first.", th = "กรุณาพิมพ์ชื่อการตั้งค่าก่อน" },
+    ["cfg.nopick"] = { en = "Select a config from the list first.", th = "กรุณาเลือกการตั้งค่าจากรายการก่อน" },
+    ["cfg.failed"] = { en = "Could not save. This executor may not support files.", th = "บันทึกไม่สำเร็จ ตัวรันนี้อาจไม่รองรับการเขียนไฟล์" },
+            ["lib.close.title"] = { en = "Close Script", th = "ปิดสคริปต์" },
         ["lib.close.content"] = { en = "Are you sure you want to close this script? Everything will be turned off and you will need to run it again.", th = "แน่ใจหรือไม่ว่าจะปิดสคริปต์? ทุกฟังก์ชันจะถูกปิด และต้องรันสคริปต์ใหม่อีกครั้ง" },
         ["lib.cancel"] = { en = "Cancel", th = "ยกเลิก" },
         ["lib.close"] = { en = "Close", th = "ปิด" },
@@ -250,21 +257,7 @@ T, ModeDisplay = (function()
         ["lib.reopen"] = { en = "Press %s to open it again", th = "กด %s เพื่อเปิดอีกครั้ง" },
         ["lib.search"] = { en = "Search", th = "ค้นหา" },
         ["lib.anonymous"] = { en = "Anonymous", th = "ไม่ระบุชื่อ" },
-        ["sec.profile"] = { en = "Profiles", th = "โปรไฟล์" },
-        ["profile.name"] = { en = "Profile Name", th = "ชื่อโปรไฟล์" },
-        ["profile.list"] = { en = "Saved Profiles", th = "โปรไฟล์ที่บันทึกไว้" },
-        ["profile.save"] = { en = "Save Profile", th = "บันทึกโปรไฟล์" },
-        ["profile.load"] = { en = "Load Profile", th = "โหลดโปรไฟล์" },
-        ["profile.delete"] = { en = "Delete Profile", th = "ลบโปรไฟล์" },
-        ["profile.autoload"] = { en = "Autoload", th = "โหลดออโต้" },
-        ["profile.autoload.desc"] = { en = "Load the selected profile the next time the script runs", th = "โหลดโปรไฟล์ที่เลือกให้เองทุกครั้งที่รันสคริปต์" },
-        ["profile.none"] = { en = "Select a profile first", th = "เลือกโปรไฟล์ก่อน" },
-        ["profile.badname"] = { en = "Use only A-Z, 0-9, space, - and _", th = "ใช้ได้แค่ A-Z, 0-9, เว้นวรรค, - และ _" },
-        ["profile.saved"] = { en = "Saved", th = "บันทึกแล้ว" },
-        ["profile.loaded"] = { en = "Loaded", th = "โหลดแล้ว" },
-        ["profile.deleted"] = { en = "Deleted", th = "ลบแล้ว" },
-        ["profile.failed"] = { en = "Failed", th = "ไม่สำเร็จ" },
-        ["cfg.export"] = { en = "Export Config to Clipboard", th = "คัดลอกการตั้งค่าไปคลิปบอร์ด" },
+                                                                ["cfg.export"] = { en = "Export Config to Clipboard", th = "คัดลอกการตั้งค่าไปคลิปบอร์ด" },
         ["cfg.export.desc"] = { en = "Copies getgenv().Config = {...}; paste it before the loader line to import", th = "คัดลอกเป็น getgenv().Config = {...} เอาไปวางไว้ก่อนบรรทัด loader เพื่อนำเข้าการตั้งค่า" },
         ["cfg.exported"] = { en = "Config copied to clipboard", th = "คัดลอกการตั้งค่าแล้ว" },
         ["cfg.export.fail"] = { en = "This executor cannot write to the clipboard", th = "executor ตัวนี้เขียนคลิปบอร์ดไม่ได้" },
@@ -11063,7 +11056,6 @@ do
 
     local SettingsSection = Tabs.Config:AddSection(T("sec.settings"))
     SectionKeys[#SectionKeys + 1] = { element = SettingsSection, key = "sec.settings" }
-    local RefreshProfiles, ProfileDropdown
     local LanguageToggle
     local function SetLanguage(normalized)
         if not normalized or normalized == _G.Language then
@@ -11151,127 +11143,115 @@ do
                 end
             end,
         })
-        local SAVED_NAME = "Saved Config"
-        local SaveConfigButton = SettingsSection:AddButton({
-            Title = T("cfg.save"),
-            Callback = function()
-                local saved = Window.ConfigManager:CreateConfig(SAVED_NAME):Save()
-                if saved then
-                    pcall(RefreshProfiles, ProfileDropdown.Value)
-                end
-                SendNotify(T("cfg.save"), T(saved and "cfg.saved" or "cfg.failed"))
-            end,
-        })
-        ButtonKeys[#ButtonKeys + 1] = { element = SaveConfigButton, key = "cfg.save" }
-        local LoadConfigButton = SettingsSection:AddButton({
-            Title = T("cfg.load"),
-            Callback = function()
-                local loaded = Window.ConfigManager:CreateConfig(SAVED_NAME):Load()
-                SendNotify(T("cfg.load"), T(loaded and "cfg.loaded" or "cfg.nofile"))
-            end,
-        })
-        ButtonKeys[#ButtonKeys + 1] = { element = LoadConfigButton, key = "cfg.load" }
-    end
-    do
-        local Profiles = Window.ConfigManager
-        local ProfileSection = Tabs.Config:AddSection(T("sec.profile"))
-        SectionKeys[#SectionKeys + 1] = { element = ProfileSection, key = "sec.profile" }
-        local ready = false
-        local NameInput, AutoloadToggle
-        local function Notice(key, name)
-            SendNotify(T("sec.profile"), T(key) .. (name and (": " .. name) or ""))
+
+        local NAMED_PATH = ConfigFolder .. "/" .. ConfigUser .. "_leviathan_configs.json"
+        local function ReadNamed()
+            local ok, all = pcall(function()
+                return HttpService:JSONDecode(readfile(NAMED_PATH))
+            end)
+            return ok and type(all) == "table" and all or {}
         end
-        RefreshProfiles = function(selected)
-            ProfileDropdown:SetValues(Profiles:AllConfigs())
-            ProfileDropdown:SetValue(selected)
+        local function WriteNamed(all)
+            return (pcall(function()
+                EnsureConfigFolder()
+                writefile(NAMED_PATH, HttpService:JSONEncode(all))
+            end))
         end
-        local function PickedProfile()
-            local name = ProfileDropdown.Value
-            if not name then
-                Notice("profile.none")
+        local function NamesOf(all)
+            local names = {}
+            for name in pairs(all) do
+                names[#names + 1] = name
             end
-            return name
+            table.sort(names)
+            return names
         end
-        NameInput = ProfileSection:AddInput("profile.name", {
-            Title = T("profile.name"),
-            Placeholder = "default",
-            Finished = false,
+        local function LoadNamed(name)
+            local data = name and ReadNamed()[name]
+            if type(data) ~= "table" then
+                SendNotify(T("cfg.load"), T("cfg.nopick"))
+                return
+            end
+            for flag, entry in pairs(data) do
+                local element = Window.Flags[flag]
+                if element and type(entry) == "table" and entry.value ~= nil then
+                    pcall(function()
+                        if entry.__type == "Dropdown" then
+                            element:Select(entry.value)
+                        else
+                            element:Set(entry.value)
+                        end
+                    end)
+                end
+            end
+            SendNotify(T("cfg.load"), T("cfg.loaded") .. ": " .. name)
+        end
+        local NameInput = SettingsSection:AddInput("cfg.name", {
+            Title = T("cfg.name"),
+            Description = T("cfg.name.desc"),
             NoFlag = true,
         })
-        local SaveButton = ProfileSection:AddButton({
-            Title = T("profile.save"),
-            Callback = function()
-                local name = tostring(NameInput.Value or ""):match("^%s*(.-)%s*$")
-                if name == "" then
-                    name = ProfileDropdown.Value or "default"
-                end
-                if name:find("[^%w%-_ ]") then
-                    Notice("profile.badname")
-                    return
-                end
-                if Profiles:CreateConfig(name):Save() then
-                    RefreshProfiles(name)
-                    Notice("profile.saved", name)
-                else
-                    Notice("profile.failed", name)
-                end
-            end,
-        })
-        ButtonKeys[#ButtonKeys + 1] = { element = SaveButton, key = "profile.save" }
-        ProfileDropdown = ProfileSection:AddDropdown("profile.list", {
-            Title = T("profile.list"),
-            Values = Profiles:AllConfigs(),
-            Default = Profiles:GetAutoLoad(),
+        local ConfigList
+        local refreshing = false
+        local function ShowNames(all, selected)
+            refreshing = true
+            pcall(function()
+                ConfigList:SetValues(NamesOf(all))
+                ConfigList:SetValue(selected)
+            end)
+            refreshing = false
+        end
+        local function ConfigButton(key, fn)
+            ButtonKeys[#ButtonKeys + 1] = {
+                element = SettingsSection:AddButton({ Title = T(key), Callback = fn }),
+                key = key,
+            }
+        end
+        ConfigButton("cfg.save", function()
+            local name = tostring(NameInput.Value or ""):match("^%s*(.-)%s*$")
+            if name == "" then
+                SendNotify(T("cfg.save"), T("cfg.noname"))
+                return
+            end
+            local all = ReadNamed()
+            all[name] = Window.ConfigManager:CreateConfig("named"):GetData().__elements
+            if WriteNamed(all) then
+                ShowNames(all, name)
+                SendNotify(T("cfg.save"), T("cfg.saved") .. ": " .. name)
+            else
+                SendNotify(T("cfg.save"), T("cfg.failed"))
+            end
+        end)
+        ConfigList = SettingsSection:AddDropdown("cfg.list", {
+            Title = T("cfg.list"),
+            Description = T("cfg.list.desc"),
+            Values = NamesOf(ReadNamed()),
             Multi = false,
             NoFlag = true,
-        })
-        local LoadButton = ProfileSection:AddButton({
-            Title = T("profile.load"),
-            Callback = function()
-                local name = PickedProfile()
-                if name then
-                    Notice(Profiles:CreateConfig(name):Load() and "profile.loaded" or "profile.failed", name)
+            Callback = function(name)
+                if name and not refreshing then
+                    NameInput:SetValue(name)
+                    LoadNamed(name)
                 end
             end,
         })
-        ButtonKeys[#ButtonKeys + 1] = { element = LoadButton, key = "profile.load" }
-        local DeleteButton = ProfileSection:AddButton({
-            Title = T("profile.delete"),
-            Callback = function()
-                local name = PickedProfile()
-                if not name then
-                    return
-                end
-                if Profiles:GetAutoLoad() == name then
-                    AutoloadToggle:SetValue(false)
-                end
-                Notice(Profiles:DeleteConfig(name) and "profile.deleted" or "profile.failed", name)
-                RefreshProfiles(nil)
-            end,
-        })
-        ButtonKeys[#ButtonKeys + 1] = { element = DeleteButton, key = "profile.delete" }
-        AutoloadToggle = ProfileSection:AddToggle("profile.autoload", {
-            Title = T("profile.autoload"),
-            Description = T("profile.autoload.desc"),
-            Default = Profiles:GetAutoLoad() ~= nil,
-            NoFlag = true,
-            Callback = function(State)
-                if not ready then
-                    return
-                end
-                if not State then
-                    Profiles:CreateConfig("default"):SetAutoLoad(false)
-                    return
-                end
-                local name = PickedProfile()
-                if name then
-                    Profiles:CreateConfig(name):SetAutoLoad(true)
-                else
-                    AutoloadToggle:Set(false, false)
-                end
-            end,
-        })
-        ready = true
+        ConfigButton("cfg.load", function()
+            LoadNamed(ConfigList.Value)
+        end)
+        ConfigButton("cfg.delete", function()
+            local name = ConfigList.Value
+            if not name then
+                SendNotify(T("cfg.delete"), T("cfg.nopick"))
+                return
+            end
+            local all = ReadNamed()
+            all[name] = nil
+            if WriteNamed(all) then
+                ShowNames(all, nil)
+                SendNotify(T("cfg.delete"), T("cfg.deleted") .. ": " .. name)
+            else
+                SendNotify(T("cfg.delete"), T("cfg.failed"))
+            end
+        end)
     end
 
     if _G.SiliconHub_LoaderLanguage then
