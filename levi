@@ -1,3 +1,5 @@
+-- made by charin
+
 if _G.AutoLeviathanFull_Loaded then
     local env = (getgenv and getgenv()) or _G
     local oldWin = env.SiliconHub_LeviathanWindow
@@ -9657,7 +9659,6 @@ do
         SectionKeys[#SectionKeys + 1] = { element = BuildSection, key = "sec.build" }
         BuildSection:AddToggle("build.auto", {
             Title = T("build.auto"),
-            Description = T("build.auto.desc"),
             Default = _G.AutoWeapon,
             Callback = function(State)
                 _G.AutoWeapon = State and true or false
