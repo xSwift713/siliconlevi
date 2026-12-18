@@ -98,6 +98,12 @@ T, ModeDisplay = (function()
         ["ignite.lantern"] = { en = "Ignite Lantern", th = "จุดโคมไฟ" },
         ["bribe.cd"] = { en = "On Cooldown", th = "รอคูลดาวน์" },
         ["sec.bribe"] = { en = "Spy Bribe Payment", th = "การจ่ายสินบนสายลับ" },
+        ["lev.dmglock"] = { en = "Share Leviathan Damage", th = "แบ่งดาเมจลีวายาธาน" },
+        ["lev.dmglock.desc"] = {
+            en = "Set on the captain. Each account hits the Leviathan alone until it deals the amount below, then everyone attacks together",
+            th = "ตั้งที่กัปตัน แต่ละบัญชีผลัดกันตีลีวายาธานคนเดียวจนได้ดาเมจตามที่ตั้ง แล้วทุกตัวค่อยรุมตีพร้อมกัน",
+        },
+        ["lev.dmglock.amount"] = { en = "Damage per Account", th = "ดาเมจต่อบัญชี" },
         ["bribe.nopay"] = { en = "Don't Pay the Spy With This Account", th = "ไม่ให้บัญชีนี้จ่ายสินบน" },
         ["bribe.done"] = { en = "Complete", th = "ครบแล้ว" },
         ["bribe.unknown"] = { en = "Unknown", th = "ไม่ทราบ" },
@@ -109,6 +115,7 @@ T, ModeDisplay = (function()
         ["craft.quality"] = { en = "Scroll Quality", th = "ระดับของ Scroll" },
         ["craft.amount"] = { en = "Scrolls to Craft", th = "จำนวน Scroll ที่จะคราฟ" },
         ["craft.amount.all"] = { en = "Unlimited", th = "ไม่จำกัด" },
+        ["craft.failed"] = { en = "craft rejected by the game, retrying", th = "เกมไม่ยอมให้คราฟ กำลังลองใหม่" },
         ["craft.amount.done"] = { en = "Crafted {n}/{n}, Auto Craft stopped", th = "คราฟครบ {n}/{n} แล้ว หยุดคราฟออโต้" },
         ["craft.quality.desc"] = { en = "Auto craft scrolls when materials ready", th = "คราฟ Scroll ออโต้เมื่อวัตถุดิบครบ" },
         ["webhook.send.fruit"] = { en = "Fruit Obtained (Legendary / Mythical)", th = "ส่งเมื่อได้ผลไม้ (Legendary / Mythical)" },
@@ -216,8 +223,8 @@ T, ModeDisplay = (function()
         ["refresh.btn"] = { en = "Refresh Player List", th = "รีเฟรชรายชื่อผู้เล่น" },
         ["remove.fog"] = { en = "Remove Fog", th = "ลบหมอก" },
         ["reset.data"] = { en = "Reset Stats", th = "ล้างสถิติ" },
-        ["respawn.rebuy"] = { en = "Auto Respawn", th = "เกิดใหม่ออโต้" },
-        ["respawn.rebuy.desc"] = { en = "Auto respawn back to Tiki", th = "ตายแล้วเกิดใหม่และกลับไปที่ Tiki ออโต้" },
+        ["respawn.rebuy"] = { en = "Respawn at Tiki When Boat Breaks", th = "เกิดใหม่ที่ Tiki เมื่อเรือพัง" },
+        ["respawn.rebuy.desc"] = { en = "Finishes nearby sea mobs first, then resets, returns to Tiki and buys a new boat", th = "ตีมอนทะเลที่อยู่ใกล้ให้หมดก่อน แล้วรีเซ็ตตัว กลับไป Tiki และซื้อเรือใหม่" },
         ["sec.combat"] = { en = "Combat Settings", th = "ตั้งค่าการต่อสู้" },
         ["sec.haki"] = { en = "Haki & Race", th = "ฮาคิและเผ่า" },
         ["sec.hunt"] = { en = "Hunt Settings", th = "ตั้งค่าการล่า" },
@@ -423,6 +430,8 @@ end
 _G.Mode = _G.SiliconHub_ModeName(_G.Mode)
 _G.FollowTarget = _G.FollowTarget or ""
 _G.BribeNoPay = _G.BribeNoPay == true
+_G.DamageLock = _G.DamageLock == true
+if tonumber(_G.DamageLockAmount) == nil then _G.DamageLockAmount = 20000 end
 _G.AutoLeviathanFull = false
 _G.StopTween = false
 if _G.ShowInfoUI == nil then _G.ShowInfoUI = false end
@@ -478,7 +487,7 @@ if _G.AutoCloseGachaUI == nil then _G.AutoCloseGachaUI = false end
 if _G.HuntFightEvents == nil then _G.HuntFightEvents = false end
 if _G.SoloSeaFarm == nil then _G.SoloSeaFarm = false end
 if _G.SoloSeaBoat == nil then _G.SoloSeaBoat = "Beast Hunter" end
-if _G.RespawnRebuy == nil then _G.RespawnRebuy = false end
+if _G.RespawnRebuy == nil then _G.RespawnRebuy = true end
 if _G.CruiseReturn == nil then _G.CruiseReturn = true end
 if _G.HuntSelectEvents == nil then _G.HuntSelectEvents = {} end
 if _G.WebhookURL == nil then _G.WebhookURL = "" end
@@ -824,6 +833,8 @@ local ConfigKeys = {
     "Language",
     "FollowTarget",
     "BribeNoPay",
+    "DamageLock",
+    "DamageLockAmount",
     "SelectWeapon",
     "SkillMelee",
     "SkillSword",
@@ -3200,12 +3211,12 @@ local function BribeWrite(path, data)
         writefile(path, HttpService:JSONEncode(data))
     end)
 end
-function BribePay.Members()
+function BribePay.Members(all)
     local dir, now, list = BribeDir(LocalPlayer.Name), os.time(), {}
     for _, player in ipairs(Players:GetPlayers()) do
         if player ~= LocalPlayer then
             local data = BribeRead(dir .. "/member_" .. player.Name .. ".json")
-            if data and tonumber(data.at) and now - tonumber(data.at) <= 15 and data.nopay ~= true then
+            if data and tonumber(data.at) and now - tonumber(data.at) <= 15 and (all or data.nopay ~= true) then
                 list[#list + 1] = player.Name
             end
         end
@@ -4678,6 +4689,10 @@ local function StartDragonAttack()
     end)
 end
 local function FightSeaEvent(Mob, Root, Skill, ShouldBreak)
+    if _G.SiliconHub_Resetting and coroutine.running() ~= _G.SiliconHub_ResetFighter then
+        task.wait(0.5)
+        return
+    end
     local start = os.clock()
     local function CurrentStand()
         if not Sea_MobStillAlive(Mob) then
@@ -4690,6 +4705,9 @@ local function FightSeaEvent(Mob, Root, Skill, ShouldBreak)
         return Sea_Stand(Mob, r)
     end
     while _G.AutoLeviathanFull and NavigationOwner ~= "set-spawn" and os.clock() - start < 600 do
+        if _G.SiliconHub_Resetting and coroutine.running() ~= _G.SiliconHub_ResetFighter then
+            return
+        end
         if ShouldBreak and ShouldBreak() then
             SetStatus("Captain back on boat, returning to boat")
             break
@@ -4836,6 +4854,108 @@ local function Leviathan_Stand(model, part)
     local standPos = Vector3.new(Root.Position.X, Root.Position.Y + 75, Root.Position.Z)
     return FaceTargetCF(standPos, model) or CFrame.new(standPos)
 end
+local DamageLock = { Last = {}, Dealt = 0, Index = 0 }
+function DamageLock.Drop()
+    local SeaBeasts = workspace:FindFirstChild("SeaBeasts")
+    local drop = 0
+    for _, m in ipairs(SeaBeasts and SeaBeasts:GetChildren() or {}) do
+        if m.Name == "Leviathan Segment" or m.Name == "Leviathan" then
+            local hp = Leviathan_GetHP(m)
+            if hp then
+                local last = DamageLock.Last[m]
+                if last and hp < last then
+                    drop = drop + (last - hp)
+                end
+                DamageLock.Last[m] = hp
+            end
+        end
+    end
+    return drop
+end
+function DamageLock.Next()
+    DamageLock.Index = DamageLock.Index + 1
+    local name = DamageLock.Order and DamageLock.Order[DamageLock.Index]
+    DamageLock.Turn = name
+    DamageLock.Open = name == nil
+    DamageLock.Dealt = 0
+    DamageLock.TurnAt = os.clock()
+    DamageLock.ProgressAt = os.clock()
+end
+function DamageLock.Step()
+    local active = _G.AutoLeviathanFull and _G.DamageLock and not _G.SoloSeaFarm and Leviathan_Find() ~= nil
+    if _G.Mode == "Captain" then
+        local path = BribeDir(LocalPlayer.Name) .. "/damage.json"
+        if not active then
+            if DamageLock.Order then
+                DamageLock.Order, DamageLock.Turn, DamageLock.Open = nil, nil, false
+                DamageLock.Last = {}
+                BribeWrite(path, { at = os.time(), off = true })
+            end
+            return
+        end
+        if not DamageLock.Order then
+            local order = BribePay.Members(true)
+            order[#order + 1] = LocalPlayer.Name
+            DamageLock.Order, DamageLock.Index, DamageLock.Last = order, 0, {}
+            DamageLock.Drop()
+            DamageLock.Next()
+        end
+        local drop = DamageLock.Drop()
+        if not DamageLock.Open then
+            if drop > 0 then
+                DamageLock.Dealt = DamageLock.Dealt + drop
+                DamageLock.ProgressAt = os.clock()
+            end
+            local quota = tonumber(_G.DamageLockAmount) or 20000
+            local turn = DamageLock.Turn
+            local gone = turn ~= LocalPlayer.Name and not Players:FindFirstChild(turn)
+            if DamageLock.Dealt >= quota or gone or os.clock() - DamageLock.ProgressAt > 45
+                or os.clock() - DamageLock.TurnAt > 180 then
+                DamageLock.Next()
+            end
+        end
+        BribeWrite(path, { at = os.time(), open = DamageLock.Open, turn = DamageLock.Turn })
+    else
+        local captain = _G.FollowTarget
+        local data = active and type(captain) == "string" and captain ~= ""
+            and BribeRead(BribeDir(captain) .. "/damage.json") or nil
+        if data and not data.off and os.time() - (tonumber(data.at) or 0) <= 5 then
+            DamageLock.Remote = data
+        else
+            DamageLock.Remote = nil
+        end
+    end
+end
+function DamageLock.HoldFor()
+    if not _G.AutoLeviathanFull then
+        return nil
+    end
+    local turn
+    if _G.Mode == "Captain" then
+        if not _G.DamageLock or not DamageLock.Order or DamageLock.Open then
+            return nil
+        end
+        turn = DamageLock.Turn
+    else
+        local data = DamageLock.Remote
+        if not data or data.open then
+            return nil
+        end
+        turn = data.turn
+    end
+    if type(turn) ~= "string" or turn == LocalPlayer.Name then
+        return nil
+    end
+    return turn
+end
+task.spawn(function()
+    local token = {}
+    _G.SiliconHub_DamageToken = token
+    while _G.SiliconHub_DamageToken == token do
+        pcall(DamageLock.Step)
+        task.wait(0.5)
+    end
+end)
 local LeviathanWaitDone = false
 local LeviathanPartsAt = nil
 task.spawn(function()
@@ -4968,7 +5088,16 @@ local function FightLeviathan(ShouldBreak, WaitSec)
                 end
                 task.wait(0.5)
             end
-            if model then
+            local HoldFor = model and DamageLock.HoldFor()
+            if HoldFor then
+                SetStatus("Damage share: waiting while " .. HoldFor .. " hits the Leviathan")
+                AttackModel, AttackStandFn, FightTarget = nil, nil, nil
+                LiveHoldFn = nil
+                local root = Leviathan_RootPart(model) or part
+                if root then
+                    HoldCFrame = CFrame.new(root.Position.X, math.max(root.Position.Y, WATER_HOLD_Y) + 400, root.Position.Z)
+                end
+            elseif model then
                 local _, _, humPre = GetCharacterParts()
                 if humPre and SeatAttached(humPre) then
                     SetStatus("Still seated, forcing unseat")
@@ -5091,7 +5220,8 @@ _G.SiliconHub_ResetCharacterAtTiki = function(reason, force)
     _G.SiliconHub_ResetStartedAt = os.clock()
     local ok, err = pcall(function()
         local WaitStart = os.clock()
-        while _G.AutoLeviathanFull and os.clock() - WaitStart < 120 do
+        local ResetSkip = {}
+        while _G.AutoLeviathanFull and os.clock() - WaitStart < 180 do
             if _G.SiliconHub_LeviathanPresent() then
                 break
             end
@@ -5099,13 +5229,21 @@ _G.SiliconHub_ResetCharacterAtTiki = function(reason, force)
             if not humNow or humNow.Health <= 0 then
                 break
             end
-            local M = select(1, SeaAPI.Sea_Mob(1200, nil, hrpNow))
-            if not M then
+            local M, R, S = SeaAPI.Sea_Mob(1200, ResetSkip, hrpNow)
+            if not M or not R then
                 break
             end
-            SetStatus(reason .. ": waiting to finish the sea event")
-            task.wait(1)
+            SetStatus(reason .. ": finishing the sea mobs before resetting")
+            _G.SiliconHub_ResetFighter = coroutine.running()
+            pcall(SeaAPI.FightSeaEvent, M, R, S, _G.SiliconHub_LeviathanPresent)
+            _G.SiliconHub_ResetFighter = nil
+            if SeaAPI.Sea_MobStillAlive(M) then
+                ResetSkip[M] = true
+            end
+            task.wait(0.3)
         end
+        _G.SiliconHub_ResetFighter = nil
+        AttackModel, AttackStandFn, FightTarget = nil, nil, nil
         if _G.SiliconHub_LeviathanPresent() then
             SetStatus("Leviathan, gate or heart present: not resetting")
             return
@@ -5272,6 +5410,14 @@ _G.SiliconHub_StartBoatDeadMonitor = function()
                     Trigger = nil
                 end
                 if Trigger and _G.SiliconHub_NearBoatDealer and _G.SiliconHub_NearBoatDealer() then
+                    if isCaptain then
+                        for _, deadBoat in ipairs(OwnedBoatsOf(LocalPlayer)) do
+                            if IsBoatDead(deadBoat) then
+                                _G.SiliconHub_AbandonedBoats[deadBoat] = true
+                                print("[Leviathan] Destroyed boat near the dealer abandoned: " .. deadBoat.Name)
+                            end
+                        end
+                    end
                     Trigger = nil
                 end
                 if Trigger and _G.SiliconHub_Resetting then
@@ -6297,6 +6443,10 @@ local function CaptainFarmPhase()
     local Mob, Root, Skill = nil, nil, false
     while _G.AutoLeviathanFull and _G.Mode == "Captain" and not FarmDone do
         if EnchantHandoff.Park("captain") then continue end
+        if _G.SiliconHub_Resetting then
+            task.wait(0.5)
+            continue
+        end
         if os.clock() - LastSlowCheck >= 0.4 then
             LastSlowCheck = os.clock()
             local MapX = workspace:FindFirstChild("Map")
@@ -6347,7 +6497,7 @@ local function CaptainFarmPhase()
             if not Unseat() then
                 SetStatus("Unseat failed, retrying combat")
             end
-            while _G.AutoLeviathanFull and not FarmDone do
+            while _G.AutoLeviathanFull and not FarmDone and not _G.SiliconHub_Resetting do
                 local M, R, S = SoloFarmSeaMob(SeaAPI.SearchRange, Fought)
                 if not M or not R then
                     break
@@ -6358,7 +6508,7 @@ local function CaptainFarmPhase()
                 end
                 task.wait(0.5)
             end
-            if DriverSeat and DriverSeat.Parent then
+            if DriverSeat and DriverSeat.Parent and not _G.SiliconHub_Resetting then
                 BoardSeatRetry(DriverSeat)
             end
             LastTeamCheck = 0
@@ -6666,7 +6816,7 @@ local function CaptainHuntPhase()
                     SetStatus("Unseat failed, retrying combat")
                 end
                 local Stuck = {}
-                while _G.AutoLeviathanFull do
+                while _G.AutoLeviathanFull and not _G.SiliconHub_Resetting do
                     local MapX = workspace:FindFirstChild("Map")
                     if SeaAPI.Leviathan_SegmentsExist() or (MapX and MapX:FindFirstChild("LeviathanGate")) then
                         break
@@ -8546,14 +8696,80 @@ local function CheckCraftRecipe(r, Etc, Prog)
         return true
     end
 end
+local CraftLogLines = {}
+local function CraftLog(text)
+    CraftLogLines[#CraftLogLines + 1] = os.date("%H:%M:%S ") .. tostring(text)
+    while #CraftLogLines > 60 do
+        table.remove(CraftLogLines, 1)
+    end
+    pcall(function()
+        EnsureConfigFolder()
+        writefile(ConfigFolder .. "/craft_debug_" .. ConfigUser .. ".txt", table.concat(CraftLogLines, "\n"))
+    end)
+end
+local function CraftDescribe(value)
+    if type(value) ~= "table" then
+        return tostring(value)
+    end
+    local parts = {}
+    for k, v in pairs(value) do
+        if #parts >= 10 then
+            break
+        end
+        parts[#parts + 1] = tostring(k) .. "=" .. tostring(v)
+    end
+    return "{" .. table.concat(parts, ", ") .. "}"
+end
+local CraftPrompts, CraftPromptsAt = nil, 0
+local function NearCraftPrompt()
+    local char = LocalPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if not root then
+        return nil
+    end
+    if not CraftPrompts or os.clock() - CraftPromptsAt > 120 then
+        CraftPromptsAt = os.clock()
+        CraftPrompts = {}
+        for _, holder in ipairs({ workspace:FindFirstChild("_WorldOrigin"), workspace:FindFirstChild("Map") }) do
+            for _, item in ipairs(holder and holder:GetDescendants() or {}) do
+                if item:IsA("ProximityPrompt") and item.Name:lower():find("craft", 1, true) then
+                    CraftPrompts[#CraftPrompts + 1] = item
+                end
+            end
+        end
+    end
+    local best, bestDist
+    for _, prompt in ipairs(CraftPrompts) do
+        local part = prompt.Parent
+        if part and part:IsA("BasePart") then
+            local dist = (part.Position - root.Position).Magnitude
+            if dist <= math.max(prompt.MaxActivationDistance, 15) + 5 and (not best or dist < bestDist) then
+                best, bestDist = prompt, dist
+            end
+        end
+    end
+    return best
+end
 function TryCraft(key)
     local RF = RS.Modules and RS.Modules:FindFirstChild("Net") and RS.Modules.Net:FindFirstChild("RF/Craft")
     if not RF then
-        return
+        CraftLog("RF/Craft not found")
+        return false, "no remote"
     end
-    pcall(function()
-        RF:InvokeServer("Craft", key, 1, {})
+    local prompt = NearCraftPrompt()
+    if prompt and type(fireproximityprompt) == "function" then
+        pcall(fireproximityprompt, prompt)
+        task.wait(0.3)
+    end
+    local okCheck, check = pcall(function()
+        return RF:InvokeServer("Check", key)
     end)
+    local ok, result = pcall(function()
+        return RF:InvokeServer("Craft", key, 1, {})
+    end)
+    CraftLog(string.format("craft %s campfire=%s check=%s/%s craft=%s/%s", key, tostring(prompt ~= nil),
+        tostring(okCheck), CraftDescribe(check), tostring(ok), CraftDescribe(result)))
+    return ok and result ~= false and result ~= nil, result
 end
 task.spawn(function()
     while true do
@@ -8608,12 +8824,16 @@ task.spawn(function()
                         task.wait(1.5)
                         local Etc2, Prog2 = GetCraftData()
                         local after = Etc2 and Prog2 and CraftQualityList.GetCount(Prog2, Etc2, target.Key)
-                        if not before or not after or after > before then
+                        local crafted = (before and after) and after > before
+                        if crafted then
                             made = made + 1
                             _G.SiliconHub_CraftMade = made
+                            CraftStatus = TranslateStatus(target.Label .. ": crafted")
+                                .. (limit > 0 and (" (" .. made .. "/" .. limit .. ")") or "")
+                        else
+                            CraftLog(string.format("%s count before=%s after=%s: not crafted", target.Key, tostring(before), tostring(after)))
+                            CraftStatus = target.Label .. ": " .. T("craft.failed")
                         end
-                        CraftStatus = TranslateStatus(target.Label .. ": crafted")
-                            .. (limit > 0 and (" (" .. made .. "/" .. limit .. ")") or "")
                     else
                         CraftStatus = TranslateStatus(target.Label .. ": " .. miss)
                     end
@@ -8906,6 +9126,7 @@ end
 Window:OnDestroy(function()
     _G.SiliconHub_BuildToken = nil
     _G.SiliconHub_BribeToken = nil
+    _G.SiliconHub_DamageToken = nil
     ConfigKeys.SaveLocked = true
     DestroyInfoUI(true)
     _G.AutoLeviathanFull = false
@@ -9992,6 +10213,29 @@ do
             end
             _G.HuntFightEvents = State and true or false
             SaveConfig()
+        end,
+    })
+    HuntSection:AddToggle("lev.dmglock", {
+        Title = T("lev.dmglock"),
+        Description = T("lev.dmglock.desc"),
+        Default = _G.DamageLock,
+        Callback = function(State)
+            _G.DamageLock = State and true or false
+            SaveConfig()
+        end,
+    })
+    HuntSection:AddInput("lev.dmglock.amount", {
+        Title = T("lev.dmglock.amount"),
+        Default = tostring(_G.DamageLockAmount),
+        Placeholder = "20000",
+        Numeric = true,
+        Finished = false,
+        Callback = function(Value)
+            local amount = tonumber(Value)
+            if amount and amount > 0 then
+                _G.DamageLockAmount = math.floor(amount)
+                SaveConfig()
+            end
         end,
     })
     local HuntEventDropdown = HuntSection:AddDropdown("hunt.select.events", {
