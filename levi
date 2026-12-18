@@ -135,6 +135,49 @@ T, ModeDisplay = (function()
         ["detail.teammates"] = { en = "Teammates On Board", th = "เพื่อนในเรือ" },
         ["dragon.farm"] = { en = "Dragonstorm for Farming", th = "ใช้ปืน Dragonstorm ตอนฟาร์ม" },
         ["dragon.leviathan"] = { en = "Dragonstorm vs Leviathan", th = "ใช้ปืน Dragonstorm ตอนสู้ลีวายาธาน" },
+        ["sec.build"] = { en = "Weapon by Stat Build", th = "อาวุธตามสายสเตตัส" },
+        ["build.auto"] = { en = "Auto Weapon", th = "เปลี่ยนอาวุธอัตโนมัติ" },
+        ["build.recommend"] = { en = "Auto Equipment per Stat", th = "ใช้อุปกรณ์แนะนำตามสเตตัส" },
+        ["build.recommend.desc"] = {
+            en = "On: Gun or Sword build uses Dragonstorm and Dragonheart, Blox Fruit build uses Dragon. Off: uses the items you pick below",
+            th = "เปิด: สายปืนหรือสายดาบใช้ Dragonstorm กับ Dragonheart สายผลใช้ Dragon  ปิด: ใช้ไอเทมที่เลือกเองด้านล่าง",
+        },
+        ["build.status"] = { en = "Build", th = "ของที่ใช้" },
+        ["build.sword"] = { en = "Item for Sword Build", th = "ไอเทมสำหรับสายดาบ" },
+        ["build.gun"] = { en = "Item for Gun Build", th = "ไอเทมสำหรับสายปืน" },
+        ["build.fruit"] = { en = "Fruit for Blox Fruit Build", th = "ผลสำหรับสายผลปีศาจ" },
+        ["build.refresh"] = { en = "Refresh Inventory List", th = "รีเฟรชรายการในกระเป๋า" },
+        ["build.clear"] = { en = "Clear All Selected Items", th = "ล้างไอเทมที่เลือกทั้งหมด" },
+        ["build.line"] = { en = "Build: %s\nItems: %s\nStats: %s", th = "สาย: %s\nไอเทม: %s\nสเตตัส: %s" },
+        ["build.none"] = { en = "None (Melee only, nothing is switched)", th = "ไม่มี (สายหมัดล้วน ไม่สลับอะไร)" },
+        ["build.eat"] = {
+            en = "Your fruit is %s. %s is in your backpack, eat it yourself to switch",
+            th = "ผลตอนนี้คือ %s เอา %s ออกมาไว้ในกระเป๋าแล้ว กินเองเพื่อเปลี่ยนผล",
+        },
+        ["build.notperm"] = {
+            en = "Your fruit is %s. %s or your current fruit is not a permanent fruit you own, so switch it yourself. If you bought one just now, press Refresh Inventory List",
+            th = "ผลตอนนี้คือ %s  %s หรือผลปัจจุบันไม่ใช่ผลถาวรที่มี กรุณาเปลี่ยนเอง ถ้าเพิ่งซื้อมา กดรีเฟรชรายการในกระเป๋า",
+        },
+        ["build.learn"] = {
+            en = "Your fruit is %s. Both are permanent: switch to any permanent fruit yourself once in your inventory, then the script can switch to %s for you",
+            th = "ผลตอนนี้คือ %s  ทั้งสองเป็นผลถาวร เปลี่ยนผลถาวรเองหนึ่งครั้งในกระเป๋า แล้วสคริปต์จะเปลี่ยนเป็น %s ให้เอง",
+        },
+        ["build.switching"] = { en = "Switching permanent fruit %s to %s", th = "กำลังเปลี่ยนผลถาวร %s เป็น %s" },
+        ["build.teach"] = {
+            en = "%s did not come out of your inventory. Equip it yourself once from Items so the script can learn how",
+            th = "หยิบ %s ออกจากกระเป๋าไม่สำเร็จ กดใส่เองหนึ่งครั้งจากเมนู Items เพื่อให้สคริปต์เรียนรู้วิธี",
+        },
+        ["build.missing"] = {
+            en = "%s is not in this account's inventory, removed from the list",
+            th = "บัญชีนี้ไม่มี %s ในกระเป๋า ลบออกจากรายการแล้ว",
+        },
+        ["build.shopwait"] = {
+            en = "Your fruit is %s. The Fruit Shop is open, switching to %s waits until you close it",
+            th = "ผลตอนนี้คือ %s ร้านผลปีศาจเปิดอยู่ จะเปลี่ยนเป็น %s หลังปิดร้าน",
+        },
+        ["build.nofruit"] = { en = "Your fruit is %s. No %s found in your inventory", th = "ผลตอนนี้คือ %s ไม่พบ %s ในกระเป๋า" },
+        ["build.unknown"] = { en = "Stats not loaded yet", th = "ยังโหลดสเตตัสไม่เสร็จ" },
+        ["build.noitem"] = { en = "not set", th = "ยังไม่ได้ตั้ง" },
         ["fast.attack"] = { en = "Fast Attack", th = "ตีไว (Fast Attack)" },
         ["follow.player"] = { en = "Follow Player", th = "ตามผู้เล่น" },
         ["fps.boost"] = { en = "FPS Boost", th = "เพิ่ม FPS" },
@@ -388,6 +431,15 @@ if _G.AutoKen == nil then _G.AutoKen = false end
 if _G.FastAttack == nil then _G.FastAttack = false end
 if _G.DragonGunFarm == nil then _G.DragonGunFarm = false end
 if _G.DragonGunLeviathan == nil then _G.DragonGunLeviathan = false end
+if _G.AutoWeapon == nil then _G.AutoWeapon = true end
+if _G.AutoEquipment == nil then _G.AutoEquipment = true end
+if type(_G.PermSwitch) ~= "table" then _G.PermSwitch = {} end
+if type(_G.EquipCall) ~= "table" then _G.EquipCall = {} end
+if type(_G.PermFruits) ~= "table" then _G.PermFruits = {} end
+if type(_G.EquipCall.Path) == "table" and table.concat(_G.EquipCall.Path, "/"):lower():find("xisd", 1, true) then
+    _G.EquipCall = {}
+end
+if type(_G.BuildWeapons) ~= "table" then _G.BuildWeapons = {} end
 if _G.RemoveFog == nil then _G.RemoveFog = false end
 if _G.AutoFastMode == nil then _G.AutoFastMode = false end
 if _G.FPSBoost == nil then _G.FPSBoost = false end
@@ -819,6 +871,12 @@ local ConfigKeys = {
     "ShowInfoUI",
     "SiliconHub_MenuKey",
     "SiliconHub_Theme",
+    "AutoWeapon",
+    "AutoEquipment",
+    "PermSwitch",
+    "EquipCall",
+    "PermFruits",
+    "BuildWeapons",
 }
 function EnsureConfigFolder()
     if typeof(isfolder) == "function" and typeof(makefolder) == "function" then
@@ -1657,6 +1715,782 @@ local function Equip_Auto(Tool)
             end
         end
     end
+end
+local BuildWeapon = {
+    Order = { "Gun", "Sword", "Blox Fruit" },
+    Fruits = { "Dragon", "Control", "Kitsune", "T-Rex", "Pain" },
+    Recommended = {
+        Gun = { Gun = "Dragonstorm", Sword = "Dragonheart" },
+        Sword = { Gun = "Dragonstorm", Sword = "Dragonheart" },
+        ["Blox Fruit"] = { Fruit = "Dragon" },
+    },
+    Items = { Sword = {}, Gun = {}, Fruit = {} },
+    LoadAt = {},
+}
+_G.SiliconHub_BuildWeapon = BuildWeapon
+local function BuildLower(text)
+    return tostring(text or ""):lower():gsub("[%s_]", "")
+end
+function BuildWeapon.Detect()
+    local data = LocalPlayer:FindFirstChild("Data")
+    local stats = data and data:FindFirstChild("Stats")
+    if not stats then
+        return nil
+    end
+    local best, bestLevel, parts = nil, 1, {}
+    for _, name in ipairs({ "Melee", "Defense", "Sword", "Gun", "Demon Fruit" }) do
+        local stat = stats:FindFirstChild(name)
+        local level = stat and stat:FindFirstChild("Level")
+        local value = level and tonumber(level.Value)
+        if value then
+            parts[#parts + 1] = (name == "Demon Fruit" and "Blox Fruit" or name) .. " " .. value
+            local build = name == "Demon Fruit" and "Blox Fruit" or name
+            if table.find(BuildWeapon.Order, build) and value > bestLevel then
+                best, bestLevel = build, value
+            end
+        end
+    end
+    return best or "None", table.concat(parts, ", ")
+end
+BuildWeapon.LogLines = {}
+function BuildWeapon.Log(text)
+    local lines = BuildWeapon.LogLines
+    lines[#lines + 1] = os.date("%H:%M:%S ") .. tostring(text):sub(1, 400)
+    while #lines > 150 do
+        table.remove(lines, 1)
+    end
+    pcall(function()
+        EnsureConfigFolder()
+        writefile(ConfigFolder .. "/build_debug_" .. ConfigUser .. ".txt", table.concat(lines, "\n"))
+    end)
+end
+local function BuildDescribe(value, depth)
+    if type(value) == "table" and (depth or 0) < 2 then
+        local parts, count = {}, 0
+        for key, item in pairs(value) do
+            count = count + 1
+            if count > 12 then
+                parts[#parts + 1] = "..."
+                break
+            end
+            parts[#parts + 1] = tostring(key) .. "=" .. BuildDescribe(item, (depth or 0) + 1)
+        end
+        return "{" .. table.concat(parts, ", ") .. "}"
+    end
+    return tostring(value):sub(1, 80)
+end
+local function ToolKind(tool)
+    local tip = tool:IsA("Tool") and tool.ToolTip or ""
+    if tip == "Blox Fruit" then
+        return "Fruit"
+    end
+    return (tip == "Sword" or tip == "Gun") and tip or nil
+end
+local function BuildKind(value)
+    if value == "Blox Fruit" or value == "Demon Fruit" then
+        return "Fruit"
+    end
+    return (value == "Sword" or value == "Gun") and value or nil
+end
+function BuildWeapon.ScanGame(Add)
+    local getgc = getgc
+    if type(getgc) ~= "function" then
+        BuildWeapon.Log("getgc is missing, cannot read the inventory cache")
+        return
+    end
+    local owned, config, samples = 0, 0, 0
+    local ok, objects = pcall(getgc, true)
+    for index, object in ipairs(ok and objects or {}) do
+        if index % 20000 == 0 then
+            task.wait()
+        end
+        if type(object) == "table" then
+            local okRead, name, kind = pcall(function()
+                return rawget(object, "Name"), BuildKind(rawget(object, "Type") or rawget(object, "ItemType"))
+            end)
+            if okRead and kind and type(name) == "string" then
+                local mine = type(rawget(object, "Mastery")) == "number" or type(rawget(object, "Count")) == "number"
+                    or rawget(object, "Equipped") ~= nil or rawget(object, "Uid") ~= nil or rawget(object, "UID") ~= nil
+                if mine then
+                    owned = owned + 1
+                    Add(kind, name, object)
+                    if samples < 4 then
+                        samples = samples + 1
+                        BuildWeapon.Log("owned sample " .. BuildDescribe(object))
+                    end
+                else
+                    config = config + 1
+                end
+            end
+        end
+    end
+    BuildWeapon.Log(string.format("cache scan: %d owned entries, %d other item tables", owned, config))
+end
+BuildWeapon.Missing = {}
+local function BuildOwned(item)
+    for _, key in ipairs({ "Count", "Amount", "Quantity", "count", "amount" }) do
+        local value = rawget(item, key)
+        if type(value) == "number" and value <= 0 then
+            return false
+        end
+    end
+    for _, key in ipairs({ "Owned", "IsOwned", "Unlocked", "owned", "unlocked" }) do
+        if rawget(item, key) == false then
+            return false
+        end
+    end
+    return true
+end
+function BuildWeapon.Inventory()
+    local lists = { Sword = {}, Gun = {}, Fruit = {} }
+    local seen, dump, skipped = {}, {}, 0
+    BuildWeapon.FruitInfo = {}
+    local function Add(kind, name, item)
+        if type(item) == "table" and lists[kind] and #dump < 200 then
+            dump[#dump + 1] = kind .. " | " .. BuildDescribe(item)
+        end
+        if type(item) == "table" and lists[kind] and not BuildOwned(item) then
+            skipped = skipped + 1
+            return
+        end
+        if BuildWeapon.Missing[name] and BuildWeapon.Missing[name] >= 2 then
+            return
+        end
+        if lists[kind] and type(name) == "string" and name ~= "" and not seen[kind .. name] then
+            seen[kind .. name] = true
+            table.insert(lists[kind], name)
+            if kind == "Fruit" and type(item) == "table" then
+                BuildWeapon.FruitInfo[name] = item
+            end
+        end
+    end
+    for _, command in ipairs({ "getInventory", "getInventoryWeapons", "getInventoryFruits" }) do
+        local ok, items = pcall(function()
+            return RS:WaitForChild("Remotes", 5):WaitForChild("CommF_", 5):InvokeServer(command)
+        end)
+        local count = 0
+        if ok and type(items) == "table" then
+            for key, item in pairs(items) do
+                if type(item) == "table" then
+                    count = count + 1
+                    local name = item.Name or item.name or (type(key) == "string" and key) or nil
+                    Add(BuildKind(item.Type or item.type or item.ItemType) or (command == "getInventoryFruits" and "Fruit"), name, item)
+                end
+            end
+        end
+        BuildWeapon.Log(command .. " ok=" .. tostring(ok) .. " type=" .. type(items) .. " entries=" .. count)
+    end
+    if #lists.Sword + #lists.Gun == 0 then
+        BuildWeapon.ScanGame(Add)
+    end
+    for _, holder in ipairs({ LocalPlayer.Character, LocalPlayer:FindFirstChild("Backpack") }) do
+        for _, tool in ipairs(holder and holder:GetChildren() or {}) do
+            local kind = ToolKind(tool)
+            if kind ~= "Fruit" then
+                Add(kind, tool.Name)
+            end
+        end
+    end
+    BuildWeapon.Log(string.format("lists: %d swords, %d guns, %d fruits, %d skipped as not owned",
+        #lists.Sword, #lists.Gun, #lists.Fruit, skipped))
+    pcall(function()
+        EnsureConfigFolder()
+        writefile(ConfigFolder .. "/inventory_dump_" .. ConfigUser .. ".txt", table.concat(dump, "\n"))
+    end)
+    for _, list in pairs(lists) do
+        table.sort(list)
+    end
+    BuildWeapon.Items = lists
+    BuildWeapon.AllFruits = nil
+    pcall(BuildWeapon.ScanPermanent)
+    return lists
+end
+function BuildWeapon.Find(kind, wanted)
+    local want = BuildLower(wanted)
+    for _, name in ipairs(BuildWeapon.Items[kind] or {}) do
+        local low = BuildLower(name)
+        if low == want or (kind == "Fruit" and low:sub(1, #want) == want) then
+            return name
+        end
+    end
+    return nil
+end
+function BuildWeapon.Has(wanted, fruit)
+    local want = BuildLower(wanted)
+    for _, holder in ipairs({ LocalPlayer.Character, LocalPlayer:FindFirstChild("Backpack") }) do
+        for _, tool in ipairs(holder and holder:GetChildren() or {}) do
+            local low = BuildLower(tool.Name)
+            if tool:IsA("Tool") then
+                if fruit then
+                    if ToolKind(tool) == "Fruit" and low:sub(1, #want) == want then
+                        return true
+                    end
+                elseif low == want then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+function BuildWeapon.Plan(build)
+    if _G.AutoEquipment then
+        return BuildWeapon.Recommended[build] or {}
+    end
+    local function Picked(name)
+        local value = _G.BuildWeapons[name]
+        return type(value) == "string" and value ~= "" and value or nil
+    end
+    local weapons = build ~= "Blox Fruit"
+    return {
+        Sword = weapons and Picked("Sword") or nil,
+        Gun = weapons and Picked("Gun") or nil,
+        Fruit = Picked("Blox Fruit"),
+    }
+end
+local function BuildWaitFor(wanted, seconds)
+    local stop = os.clock() + seconds
+    repeat
+        if BuildWeapon.Has(wanted) then
+            return true
+        end
+        task.wait(0.2)
+    until os.clock() > stop
+    return BuildWeapon.Has(wanted)
+end
+function BuildWeapon.Load(kind, wanted)
+    if BuildWeapon.Has(wanted) then
+        BuildWeapon.LoadAt[kind] = nil
+        return
+    end
+    local missing = BuildWeapon.Missing[wanted] or 0
+    local wait = missing >= 2 and 60 or 4
+    if BuildWeapon.Busy and BuildWeapon.Busy[kind] or os.clock() - (BuildWeapon.LoadAt[kind] or 0) < wait then
+        return
+    end
+    BuildWeapon.Busy = BuildWeapon.Busy or {}
+    BuildWeapon.Busy[kind] = true
+    BuildWeapon.LoadAt[kind] = os.clock()
+    BuildWeapon.OwnLoadAt = os.clock()
+    local name = BuildWeapon.Find(kind, wanted) or wanted
+    task.spawn(function()
+        local ok, result = pcall(function()
+            return RS.Remotes.CommF_:InvokeServer("LoadItem", name)
+        end)
+        local done = BuildWaitFor(wanted, 2.5)
+        BuildWeapon.Log("LoadItem " .. name .. " ok=" .. tostring(ok) .. " result=" .. BuildDescribe(result)
+            .. " inBackpack=" .. tostring(done))
+        local call = _G.EquipCall
+        local remote = RS
+        for _, part in ipairs(call.Path or {}) do
+            remote = remote and remote:FindFirstChild(part)
+        end
+        if not done and remote and remote ~= RS then
+            local args = {}
+            for position = 1, call.Count or 0 do
+                local value = call.Args[position]
+                args[position] = value == "{item}" and name or value
+            end
+            BuildWeapon.OwnLoadAt = os.clock()
+            local okLearned, learned = pcall(function()
+                if call.Method == "FireServer" then
+                    return remote:FireServer(table.unpack(args, 1, call.Count))
+                end
+                return remote:InvokeServer(table.unpack(args, 1, call.Count))
+            end)
+            done = BuildWaitFor(wanted, 2.5)
+            BuildWeapon.Log("learned " .. table.concat(call.Path, "/") .. " " .. name .. " ok=" .. tostring(okLearned)
+                .. " result=" .. BuildDescribe(learned) .. " inBackpack=" .. tostring(done))
+        end
+        BuildWeapon.Busy[kind] = nil
+        if done then
+            BuildWeapon.Missing[wanted] = nil
+            BuildWeapon.Note = nil
+            if BuildWeapon.OnEquipped then
+                pcall(BuildWeapon.OnEquipped, kind)
+            end
+            return
+        end
+        BuildWeapon.Missing[wanted] = (BuildWeapon.Missing[wanted] or 0) + 1
+        BuildWeapon.LoadAt[kind] = os.clock() - 3
+        if BuildWeapon.Missing[wanted] >= 2 then
+            BuildWeapon.Log(name .. " did not load twice, treating it as not owned")
+            BuildWeapon.Note = T("build.missing"):format(name)
+            if BuildWeapon.OnItems then
+                pcall(BuildWeapon.OnItems)
+            end
+        end
+    end)
+end
+function BuildWeapon.LearnEquip(tool)
+    local kind = ToolKind(tool)
+    if not kind or kind == "Fruit" or os.clock() - (BuildWeapon.OwnLoadAt or 0) < 6 then
+        return
+    end
+    local want = BuildLower(tool.Name)
+    for index = #(BuildWeapon.Calls or {}), 1, -1 do
+        local call = BuildWeapon.Calls[index]
+        local skip = call.remote.Name == "xisd" or call.args[1] == "FX" or call.args[1] == "ClearNewItem"
+        if not skip and os.clock() - call.at < 8 and call.remote:IsDescendantOf(RS) then
+            local args, found, simple, word = {}, false, true, ""
+            for position = 1, call.n do
+                local value = call.args[position]
+                if type(value) == "string" and BuildLower(value) == want then
+                    args[position], found = "{item}", true
+                elseif type(value) == "string" or type(value) == "number" or type(value) == "boolean" then
+                    args[position] = value
+                    if type(value) == "string" then
+                        word = word .. value:lower()
+                    end
+                else
+                    simple = false
+                end
+            end
+            for _, bad in ipairs({ "buy", "purchase", "trade", "drop", "sell", "gift", "enchant", "upgrade" }) do
+                if word:find(bad, 1, true) then
+                    simple = false
+                end
+            end
+            BuildWeapon.Log("seen " .. call.method .. " " .. call.remote:GetFullName() .. " " .. BuildDescribe(call.args)
+                .. (found and simple and " -> learned" or ""))
+            if found and simple then
+                local path, object = {}, call.remote
+                while object and object ~= RS do
+                    table.insert(path, 1, object.Name)
+                    object = object.Parent
+                end
+                _G.EquipCall = { Path = path, Args = args, Count = call.n, Method = call.method }
+                SaveConfig()
+                return
+            end
+        end
+    end
+end
+local function IsYes(value)
+    if type(value) == "boolean" then
+        return value
+    elseif type(value) == "number" then
+        return value > 0
+    elseif type(value) == "string" then
+        local low = value:lower()
+        return low == "true" or low == "yes" or low == "permanent"
+    end
+    return false
+end
+local function FruitBase(name)
+    name = tostring(name or ""):gsub("<[^>]->", "")
+    name = name:match("^(.-)%-") or name
+    name = name:gsub("%s*[Ff]ruit$", "")
+    return (name:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+function BuildWeapon.FruitEntry(wanted)
+    local want = BuildLower(FruitBase(wanted))
+    if want == "" then
+        return nil
+    end
+    for _, name in ipairs(_G.PermFruits) do
+        local low = BuildLower(name)
+        if low == want or low:sub(1, #want) == want then
+            return name
+        end
+    end
+    return nil
+end
+function BuildWeapon.IsPermanent(wanted)
+    return BuildWeapon.FruitEntry(wanted) ~= nil
+end
+function BuildWeapon.OwnedFruits()
+    local list = {}
+    for _, name in ipairs(_G.PermFruits) do
+        list[#list + 1] = name
+    end
+    table.sort(list)
+    return list
+end
+function BuildWeapon.ScanPermanent()
+    local found = {}
+    if not BuildWeapon.AllFruits then
+        local all = {}
+        for _, flag in ipairs({ false, true }) do
+            local ok, list = pcall(function()
+                return RS.Remotes.CommF_:InvokeServer("GetFruits", flag)
+            end)
+            local logged = 0
+            for _, item in pairs(ok and type(list) == "table" and list or {}) do
+                if type(item) == "table" and type(item.Name) == "string" then
+                    local base = FruitBase(item.Name)
+                    all[BuildLower(base)] = base
+                    for key, value in pairs(item) do
+                        local low = tostring(key):lower()
+                        if (low:find("own", 1, true) or low:find("perm", 1, true) or low:find("purchas", 1, true))
+                            and IsYes(value) then
+                            found[base] = "GetFruits." .. tostring(key)
+                        end
+                    end
+                    if logged < 2 then
+                        logged = logged + 1
+                        BuildWeapon.Log("GetFruits " .. tostring(flag) .. " sample " .. BuildDescribe(item))
+                    end
+                end
+            end
+        end
+        if next(all) then
+            BuildWeapon.AllFruits = all
+        end
+    end
+    local all = BuildWeapon.AllFruits or {}
+    if not next(all) then
+        for _, name in ipairs(BuildWeapon.Fruits) do
+            all[BuildLower(name)] = name
+        end
+    end
+    local changed = false
+    for name, source in pairs(found) do
+        if not table.find(_G.PermFruits, name) then
+            table.insert(_G.PermFruits, name)
+            changed = true
+            BuildWeapon.Log("permanent fruit " .. name .. " (" .. source .. ")")
+        end
+    end
+    if changed then
+        SaveConfig()
+        if BuildWeapon.OnItems then
+            pcall(BuildWeapon.OnItems)
+        end
+    end
+    return changed
+end
+function BuildWeapon.CurrentFruit()
+    local data = LocalPlayer:FindFirstChild("Data")
+    local current = data and data:FindFirstChild("DevilFruit")
+    return current and tostring(current.Value) or ""
+end
+local BLOCKED_SWITCH = { "load", "buy", "purchase", "trade", "store", "drop", "spawn", "eat", "remove", "sell" }
+function BuildWeapon.Learn()
+    BuildWeapon.Calls = BuildWeapon.Calls or {}
+    if not _G.SiliconHub_BuildHooks then
+        return
+    end
+    if BuildWeapon.Hooked or type(hookmetamethod) ~= "function" or type(getnamecallmethod) ~= "function" then
+        return
+    end
+    BuildWeapon.Hooked, BuildWeapon.Calls = true, {}
+    local wrap = type(newcclosure) == "function" and newcclosure or function(fn)
+        return fn
+    end
+    local old
+    old = hookmetamethod(game, "__namecall", wrap(function(self, ...)
+        local method = getnamecallmethod()
+        if (method == "InvokeServer" or method == "FireServer") and not (checkcaller and checkcaller()) then
+            local calls = BuildWeapon.Calls
+            calls[#calls + 1] = { remote = self, args = { ... }, n = select("#", ...), at = os.clock(), method = method }
+            if #calls > 40 then
+                table.remove(calls, 1)
+            end
+            local first = ...
+            local tag = (tostring(self.Name) .. " " .. (type(first) == "string" and first or "")):lower()
+            if method == "InvokeServer" and (tag:find("fruit", 1, true) or tag:find("perm", 1, true)) then
+                local args = { ... }
+                task.spawn(function()
+                    BuildWeapon.Log("game request " .. tostring(self.Name) .. " " .. BuildDescribe(args))
+                end)
+            end
+        end
+        return old(self, ...)
+    end))
+    if type(hookfunction) == "function" then
+        pcall(function()
+            local function Record(method)
+                return function(self, ...)
+                    if not (checkcaller and checkcaller()) then
+                        local calls = BuildWeapon.Calls
+                        calls[#calls + 1] = { remote = self, args = { ... }, n = select("#", ...), at = os.clock(), method = method }
+                        if #calls > 40 then
+                            table.remove(calls, 1)
+                        end
+                    end
+                end
+            end
+            local invoke, fire = Record("InvokeServer"), Record("FireServer")
+            local oldInvoke, oldFire
+            oldInvoke = hookfunction(Instance.new("RemoteFunction").InvokeServer, wrap(function(self, ...)
+                if typeof(self) == "Instance" then
+                    invoke(self, ...)
+                end
+                return oldInvoke(self, ...)
+            end))
+            oldFire = hookfunction(Instance.new("RemoteEvent").FireServer, wrap(function(self, ...)
+                if typeof(self) == "Instance" then
+                    fire(self, ...)
+                end
+                return oldFire(self, ...)
+            end))
+        end)
+    end
+    local function Watch(holder)
+        holder.ChildAdded:Connect(function(tool)
+            task.wait(0.2)
+            pcall(BuildWeapon.LearnEquip, tool)
+        end)
+    end
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    if backpack then
+        Watch(backpack)
+    end
+    LocalPlayer.ChildAdded:Connect(function(child)
+        if child.Name == "Backpack" then
+            Watch(child)
+        end
+    end)
+end
+function BuildWeapon.Confirm(newFruit)
+    if _G.PermSwitch.Path or not BuildWeapon.IsPermanent(newFruit) then
+        return
+    end
+    local name = BuildWeapon.FruitEntry(newFruit)
+    for index = #(BuildWeapon.Calls or {}), 1, -1 do
+        local call = BuildWeapon.Calls[index]
+        if os.clock() - call.at < 10 and call.method == "InvokeServer" and call.remote:IsDescendantOf(RS) then
+            local args, found, simple, word = {}, false, true, ""
+            for position = 1, call.n do
+                local value = call.args[position]
+                if type(value) == "string" and BuildLower(FruitBase(value)) == BuildLower(FruitBase(newFruit)) then
+                    args[position], found = value:find("-", 1, true) and "{fruitfull}" or "{fruit}", true
+                elseif type(value) == "string" or type(value) == "number" or type(value) == "boolean" then
+                    args[position] = value
+                    if type(value) == "string" then
+                        word = word .. value:lower()
+                    end
+                else
+                    simple = false
+                end
+            end
+            for _, bad in ipairs(BLOCKED_SWITCH) do
+                if word:find(bad, 1, true) then
+                    simple = false
+                end
+            end
+            if found and simple then
+                local path, object = {}, call.remote
+                while object and object ~= RS do
+                    table.insert(path, 1, object.Name)
+                    object = object.Parent
+                end
+                _G.PermSwitch = { Path = path, Args = args, Count = call.n }
+                SaveConfig()
+                return
+            end
+        end
+    end
+end
+local function FruitIs(name)
+    return BuildLower(FruitBase(BuildWeapon.CurrentFruit())) == BuildLower(name)
+end
+function BuildWeapon.Switch(wanted)
+    local name = BuildWeapon.FruitEntry(wanted)
+    if not name or BuildWeapon.Switching or os.clock() < (BuildWeapon.LoadAt.Switch or 0) then
+        return
+    end
+    BuildWeapon.Switching = true
+    task.spawn(function()
+        local tries = {}
+        local learned = _G.PermSwitch
+        if learned.Path then
+            tries[1] = learned
+        end
+        tries[#tries + 1] = { Path = { "Remotes", "CommF_" }, Args = { "SwitchFruit", "{fruitfull}" }, Count = 2 }
+        tries[#tries + 1] = { Path = { "Remotes", "CommF_" }, Args = { "SwitchFruit", "{fruit}" }, Count = 2 }
+        for _, call in ipairs(tries) do
+            local remote = RS
+            for _, part in ipairs(call.Path or {}) do
+                remote = remote and remote:FindFirstChild(part)
+            end
+            if remote and remote ~= RS and not FruitIs(name) then
+                local args = {}
+                for position = 1, call.Count or #call.Args do
+                    local value = call.Args[position]
+                    if value == "{fruit}" then
+                        value = name
+                    elseif value == "{fruitfull}" then
+                        value = name .. "-" .. name
+                    end
+                    args[position] = value
+                end
+                local ok, result = pcall(function()
+                    return remote:InvokeServer(table.unpack(args, 1, call.Count or #args))
+                end)
+                local stop = os.clock() + 4
+                repeat
+                    task.wait(0.2)
+                until FruitIs(name) or os.clock() > stop
+                local done = FruitIs(name)
+                BuildWeapon.Log("switch fruit " .. BuildDescribe(args) .. " ok=" .. tostring(ok) .. " result="
+                    .. BuildDescribe(result) .. " switched=" .. tostring(done))
+                if done then
+                    if call ~= learned then
+                        _G.PermSwitch = { Path = call.Path, Args = call.Args, Count = call.Count }
+                        SaveConfig()
+                    end
+                    BuildWeapon.SwitchFails = 0
+                    BuildWeapon.LoadAt.Switch = os.clock() + 5
+                    BuildWeapon.Switching = false
+                    return
+                end
+            end
+        end
+        BuildWeapon.SwitchFails = (BuildWeapon.SwitchFails or 0) + 1
+        BuildWeapon.LoadAt.Switch = os.clock() + (BuildWeapon.SwitchFails >= 2 and 60 or 10)
+        BuildWeapon.Switching = false
+    end)
+end
+function BuildWeapon.InspectShop()
+    if BuildWeapon.ShopInspected or type(getgc) ~= "function" or not (debug and debug.info) then
+        return
+    end
+    BuildWeapon.ShopInspected = true
+    local ok, objects = pcall(getgc, true)
+    local found = 0
+    for index, object in ipairs(ok and objects or {}) do
+        if index % 20000 == 0 then
+            task.wait()
+        end
+        if found < 6 and type(object) == "table" then
+            local okRead, keys, fromShop = pcall(function()
+                local list, shop = {}, false
+                for key, value in pairs(object) do
+                    if #list < 40 then
+                        list[#list + 1] = tostring(key) .. ":" .. type(value)
+                    end
+                    if not shop and type(value) == "function" then
+                        local source = debug.info(value, "s")
+                        shop = type(source) == "string" and source:find("FruitShop", 1, true) ~= nil
+                    end
+                end
+                return list, shop
+            end)
+            if okRead and fromShop then
+                found = found + 1
+                BuildWeapon.Log("FruitShop table " .. found .. ": " .. table.concat(keys, ", "))
+            end
+        end
+    end
+    BuildWeapon.Log("FruitShop inspect done, tables found: " .. found)
+end
+function BuildWeapon.ShopOpen()
+    local label = BuildWeapon.ShopLabel
+    if not (label and label.Parent) then
+        label = nil
+        if os.clock() - (BuildWeapon.ShopLook or 0) > 4 then
+            BuildWeapon.ShopLook = os.clock()
+            local gui = LocalPlayer:FindFirstChild("PlayerGui")
+            local main = gui and gui:FindFirstChild("Main")
+            for _, item in ipairs(main and main:GetDescendants() or {}) do
+                if item:IsA("TextLabel") and item.Text:lower():find("fruit shop", 1, true) then
+                    label = item
+                    break
+                end
+            end
+            BuildWeapon.ShopLabel = label
+        end
+    end
+    if not label then
+        return false
+    end
+    local node = label
+    while node and node:IsA("GuiObject") do
+        if not node.Visible then
+            return false
+        end
+        node = node.Parent
+    end
+    return not (node and node:IsA("ScreenGui")) or node.Enabled
+end
+function BuildWeapon.Fruit(wanted)
+    local current = BuildWeapon.CurrentFruit()
+    local want = BuildLower(FruitBase(wanted))
+    if current ~= "" and BuildLower(FruitBase(current)):sub(1, #want) == want then
+        return nil
+    end
+    local shown = current ~= "" and FruitBase(current) or "-"
+    if current == "" or not BuildWeapon.IsPermanent(wanted) or not BuildWeapon.IsPermanent(current) then
+        return T("build.notperm"):format(shown, wanted)
+    end
+    if BuildWeapon.ShopOpen() then
+        return T("build.shopwait"):format(shown, wanted)
+    end
+    BuildWeapon.Switch(wanted)
+    if (BuildWeapon.SwitchFails or 0) >= 2 and not BuildWeapon.Switching then
+        return T("build.learn"):format(shown, wanted)
+    end
+    return T("build.switching"):format(shown, wanted)
+end
+function BuildWeapon.Step()
+    BuildWeapon.LastFruit = BuildWeapon.CurrentFruit()
+    local build, levels = BuildWeapon.Detect()
+    BuildWeapon.Build, BuildWeapon.Levels = build, levels
+    if not (BuildWeapon.Note and BuildWeapon.Note:find(T("build.teach"):sub(1, 6), 1, true)) then
+        BuildWeapon.Note = nil
+    end
+    if not _G.AutoWeapon or not build or build == "None" then
+        return
+    end
+    local plan = BuildWeapon.Plan(build)
+    BuildWeapon.Current = plan
+    if plan.Sword then
+        BuildWeapon.Load("Sword", plan.Sword)
+    end
+    if plan.Gun then
+        BuildWeapon.Load("Gun", plan.Gun)
+    end
+    if plan.Fruit then
+        BuildWeapon.Note = BuildWeapon.Fruit(plan.Fruit)
+    elseif (not plan.Sword or BuildWeapon.Has(plan.Sword)) and (not plan.Gun or BuildWeapon.Has(plan.Gun)) then
+        BuildWeapon.Note = nil
+    end
+    local fruitM1 = build == "Blox Fruit"
+    if build ~= "Blox Fruit" and _G.SelectWeapon ~= build then
+        _G.SelectWeapon = build
+        if BuildWeapon.OnWeapon then
+            pcall(BuildWeapon.OnWeapon, build)
+        end
+    end
+    if _G.FruitM1 ~= fruitM1 and (fruitM1 or BuildWeapon.SetM1) then
+        BuildWeapon.SetM1 = fruitM1
+        _G.FruitM1 = fruitM1
+        if BuildWeapon.OnFruit then
+            pcall(BuildWeapon.OnFruit, fruitM1)
+        end
+    end
+end
+do
+    local token = {}
+    _G.SiliconHub_BuildToken = token
+    task.spawn(function()
+        pcall(BuildWeapon.Learn)
+        local wake = false
+        local function Watch(holder)
+            holder.ChildRemoved:Connect(function()
+                wake = true
+            end)
+        end
+        pcall(function()
+            Watch(LocalPlayer:WaitForChild("Backpack", 10))
+            LocalPlayer.ChildAdded:Connect(function(child)
+                if child.Name == "Backpack" then
+                    Watch(child)
+                    wake = true
+                end
+            end)
+        end)
+        while _G.SiliconHub_BuildToken == token do
+            wake = false
+            pcall(BuildWeapon.Step)
+            local stop = os.clock() + 1
+            repeat
+                task.wait(0.1)
+            until wake or os.clock() > stop
+        end
+    end)
 end
 function HasDragonstormEquipped()
     local char = LocalPlayer.Character
@@ -7919,6 +8753,7 @@ if getgenv then
 end
 
 Window:OnDestroy(function()
+    _G.SiliconHub_BuildToken = nil
     ConfigKeys.SaveLocked = true
     DestroyInfoUI(true)
     _G.AutoLeviathanFull = false
@@ -8815,6 +9650,164 @@ do
             end
         end,
     })
+    do
+        local BuildWeapon = _G.SiliconHub_BuildWeapon
+        local NONE = "-"
+        local BuildSection = Tabs.Combat:AddSection(T("sec.build"))
+        SectionKeys[#SectionKeys + 1] = { element = BuildSection, key = "sec.build" }
+        BuildSection:AddToggle("build.auto", {
+            Title = T("build.auto"),
+            Description = T("build.auto.desc"),
+            Default = _G.AutoWeapon,
+            Callback = function(State)
+                _G.AutoWeapon = State and true or false
+                SaveConfig()
+                task.spawn(BuildWeapon.Step)
+            end,
+        })
+        BuildSection:AddToggle("build.recommend", {
+            Title = T("build.recommend"),
+            Description = T("build.recommend.desc"),
+            Default = _G.AutoEquipment,
+            Callback = function(State)
+                _G.AutoEquipment = State and true or false
+                SaveConfig()
+                task.spawn(BuildWeapon.Step)
+            end,
+        })
+        local BuildPara = BuildSection:AddParagraph({ Title = T("build.status"), Content = T("build.unknown") })
+        ParagraphKeys[#ParagraphKeys + 1] = { element = BuildPara, title = "build.status" }
+        local function Choices(names, build)
+            local list = { NONE }
+            for _, name in ipairs(names) do
+                list[#list + 1] = name
+            end
+            local saved = _G.BuildWeapons[build]
+            if type(saved) == "string" and saved ~= "" and not table.find(list, saved) then
+                list[#list + 1] = saved
+            end
+            return list
+        end
+        local pickers = {}
+        local function Sources()
+            return { Sword = BuildWeapon.Items.Sword, Gun = BuildWeapon.Items.Gun, ["Blox Fruit"] = BuildWeapon.OwnedFruits() }
+        end
+        for _, entry in ipairs({ { "Sword", "build.sword" }, { "Gun", "build.gun" }, { "Blox Fruit", "build.fruit" } }) do
+            local build, key = entry[1], entry[2]
+            local saved = _G.BuildWeapons[build]
+            pickers[build] = BuildSection:AddDropdown(key, {
+                Title = T(key),
+                Values = Choices(Sources()[build], build),
+                Default = type(saved) == "string" and saved ~= "" and saved or NONE,
+                Multi = false,
+                SearchBarEnabled = true,
+                Callback = function(Value)
+                    _G.BuildWeapons[build] = (Value and Value ~= NONE) and tostring(Value) or ""
+                    SaveConfig()
+                    BuildWeapon.LoadAt = {}
+                    if Value and Value ~= NONE then
+                        BuildWeapon.Missing[tostring(Value)] = nil
+                    end
+                    BuildWeapon.SwitchFails = 0
+                    task.spawn(BuildWeapon.Step)
+                end,
+            })
+        end
+        local function RefreshInventory()
+            BuildWeapon.Inventory()
+            local sources = Sources()
+            for build, picker in pairs(pickers) do
+                local saved = _G.BuildWeapons[build]
+                pcall(function()
+                    picker:SetValues(Choices(sources[build], build))
+                    picker:SetValue(type(saved) == "string" and saved ~= "" and saved or NONE)
+                end)
+            end
+        end
+        local RefreshBuildButton = BuildSection:AddButton({
+            Title = T("build.refresh"),
+            Callback = function()
+                task.spawn(RefreshInventory)
+                task.spawn(BuildWeapon.InspectShop)
+            end,
+        })
+        ButtonKeys[#ButtonKeys + 1] = { element = RefreshBuildButton, key = "build.refresh" }
+        local ClearBuildButton = BuildSection:AddButton({
+            Title = T("build.clear"),
+            Callback = function()
+                for build in pairs(_G.BuildWeapons) do
+                    _G.BuildWeapons[build] = ""
+                end
+                SaveConfig()
+                BuildWeapon.LoadAt = {}
+                local sources = Sources()
+                for build, picker in pairs(pickers) do
+                    pcall(function()
+                        picker:SetValues(Choices(sources[build], build))
+                        picker:SetValue(NONE)
+                    end)
+                end
+            end,
+        })
+        ButtonKeys[#ButtonKeys + 1] = { element = ClearBuildButton, key = "build.clear" }
+        task.spawn(RefreshInventory)
+        BuildWeapon.OnEquipped = function(kind)
+            if kind == _G.SelectWeapon then
+                Equip_Auto(kind)
+            end
+        end
+        BuildWeapon.OnItems = function()
+            local sources = Sources()
+            for build, picker in pairs(pickers) do
+                pcall(function()
+                    picker:SetValues(Choices(sources[build], build))
+                end)
+            end
+        end
+        BuildWeapon.OnWeapon = function(weapon)
+            local picker = UI.Options["sel.weapon"]
+            if picker and picker.Value ~= weapon then
+                picker:SetValue(weapon)
+            else
+                SaveConfig()
+            end
+        end
+        BuildWeapon.OnFruit = function(on)
+            local toggle = UI.Options["fruit.m1"]
+            if toggle then
+                toggle:SetValue(on)
+            else
+                SaveConfig()
+            end
+        end
+        task.spawn(function()
+            local token = _G.SiliconHub_BuildToken
+            while token and _G.SiliconHub_BuildToken == token do
+                pcall(function()
+                    local build = BuildWeapon.Build
+                    local text = T("build.unknown")
+                    if build == "None" then
+                        text = T("build.none") .. "\n" .. (BuildWeapon.Levels or "")
+                    elseif build then
+                        local items = {}
+                        for _, kind in ipairs({ "Gun", "Sword", "Fruit" }) do
+                            local name = (BuildWeapon.Current or BuildWeapon.Plan(build))[kind]
+                            if name then
+                                items[#items + 1] = name
+                            end
+                        end
+                        text = string.format(T("build.line"), build, #items > 0 and table.concat(items, ", ") or "-",
+                            BuildWeapon.Levels or "")
+                        if BuildWeapon.Note then
+                            text = text .. "\n" .. BuildWeapon.Note
+                        end
+                    end
+                    BuildPara:SetDesc(text)
+                end)
+                task.wait(2)
+            end
+        end)
+    end
     CombatSection:AddToggle("remove.fog", {
         Title = T("remove.fog"),
         Default = _G.RemoveFog,
