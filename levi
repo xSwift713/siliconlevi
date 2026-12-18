@@ -97,6 +97,8 @@ T, ModeDisplay = (function()
         ["destination.hydra"] = { en = "Hydra", th = "Hydra" },
         ["ignite.lantern"] = { en = "Ignite Lantern", th = "จุดโคมไฟ" },
         ["bribe.cd"] = { en = "On Cooldown", th = "รอคูลดาวน์" },
+        ["sec.bribe"] = { en = "Spy Bribe Payment", th = "การจ่ายสินบนสายลับ" },
+        ["bribe.nopay"] = { en = "Don't Pay the Spy With This Account", th = "ไม่ให้บัญชีนี้จ่ายสินบน" },
         ["bribe.done"] = { en = "Complete", th = "ครบแล้ว" },
         ["bribe.unknown"] = { en = "Unknown", th = "ไม่ทราบ" },
         ["cruise.return"] = { en = "Return after 10 km", th = "กลับเมื่อแล่นไกลครบ 10 กม." },
@@ -417,6 +419,7 @@ _G.SiliconHub_ModeName = function(value)
 end
 _G.Mode = _G.SiliconHub_ModeName(_G.Mode)
 _G.FollowTarget = _G.FollowTarget or ""
+_G.BribeNoPay = _G.BribeNoPay == true
 _G.AutoLeviathanFull = false
 _G.StopTween = false
 if _G.ShowInfoUI == nil then _G.ShowInfoUI = false end
@@ -816,6 +819,7 @@ local ConfigKeys = {
     "SilentAim",
     "Language",
     "FollowTarget",
+    "BribeNoPay",
     "SelectWeapon",
     "SkillMelee",
     "SkillSword",
@@ -3169,18 +3173,136 @@ function DoBribe()
     end
     return nil
 end
+local BribePay = { Pays = {}, Handled = nil }
+local function BribeDir(captain)
+    return ConfigFolder .. "/bribe_" .. tostring(captain)
+end
+local function BribeRead(path)
+    local ok, data = pcall(function()
+        if isfile(path) then
+            return HttpService:JSONDecode(readfile(path))
+        end
+    end)
+    return ok and type(data) == "table" and data or nil
+end
+local function BribeWrite(path, data)
+    pcall(function()
+        EnsureConfigFolder()
+        local dir = path:match("^(.*)/[^/]+$")
+        if dir and type(isfolder) == "function" and not isfolder(dir) then
+            makefolder(dir)
+        end
+        writefile(path, HttpService:JSONEncode(data))
+    end)
+end
+function BribePay.Members()
+    local dir, now, list = BribeDir(LocalPlayer.Name), os.time(), {}
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            local data = BribeRead(dir .. "/member_" .. player.Name .. ".json")
+            if data and tonumber(data.at) and now - tonumber(data.at) <= 15 and data.nopay ~= true then
+                list[#list + 1] = player.Name
+            end
+        end
+    end
+    table.sort(list)
+    return list
+end
+function BribePay.Pick(failed)
+    local me = LocalPlayer.Name
+    local members = BribePay.Members()
+    local function Usable(name)
+        return name and not failed[name] and (name == me or table.find(members, name) ~= nil)
+    end
+    local all, best, bestCount = {}, nil, nil
+    if not _G.BribeNoPay then
+        all[1] = me
+    end
+    for _, name in ipairs(members) do
+        all[#all + 1] = name
+    end
+    for _, name in ipairs(all) do
+        if Usable(name) then
+            local count = BribePay.Pays[name] or 0
+            if not best or count < bestCount then
+                best, bestCount = name, count
+            end
+        end
+    end
+    return best
+end
+function BribePay.Ask(payer)
+    local dir = BribeDir(LocalPlayer.Name)
+    local id = tostring(os.time()) .. "-" .. tostring(math.random(100000, 999999))
+    BribeWrite(dir .. "/request.json", { id = id, payer = payer, at = os.time() })
+    local stop = os.clock() + 12
+    while os.clock() < stop do
+        task.wait(0.5)
+        local done = BribeRead(dir .. "/done_" .. payer .. ".json")
+        if done and done.id == id then
+            return done.ok == true, done.result
+        end
+    end
+    return false, "no answer"
+end
+task.spawn(function()
+    local token = {}
+    _G.SiliconHub_BribeToken = token
+    while _G.SiliconHub_BribeToken == token do
+        pcall(function()
+            local captain = _G.FollowTarget
+            if _G.AutoLeviathanFull and _G.Mode ~= "Captain" and not _G.SoloSeaFarm
+                and type(captain) == "string" and captain ~= "" and Players:FindFirstChild(captain) then
+                local dir = BribeDir(captain)
+                BribeWrite(dir .. "/member_" .. LocalPlayer.Name .. ".json", { at = os.time(), nopay = _G.BribeNoPay == true })
+                local request = BribeRead(dir .. "/request.json")
+                if request and request.payer == LocalPlayer.Name and request.id ~= BribePay.Handled
+                    and os.time() - (tonumber(request.at) or 0) <= 20 and not _G.BribeNoPay then
+                    BribePay.Handled = request.id
+                    SetStatus("Paying the spy for captain " .. captain)
+                    local result = DoBribe()
+                    BribeWrite(dir .. "/done_" .. LocalPlayer.Name .. ".json", {
+                        id = request.id,
+                        ok = result ~= nil and result ~= false,
+                        result = tostring(result),
+                    })
+                end
+            end
+        end)
+        task.wait(1)
+    end
+end)
 function BribeUntilDone()
     local S0 = GetBribeStatus()
     if S0 == 5 or S0 == -1 or S0 == nil then
         return
     end
-    for i = 1, 4 do
-        SetStatus("Bribing the spy (attempt " .. i .. "/4)")
-        DoBribe()
-        task.wait(0.5)
-        local S = GetBribeStatus()
-        if S == 5 or S == -1 or S == nil then
+    local me, failed = LocalPlayer.Name, {}
+    for _ = 1, 12 do
+        BribeCache = nil
+        local before = GetBribeStatus()
+        if before == 5 or before == -1 or before == nil then
             break
+        end
+        local payer = _G.Mode == "Captain" and BribePay.Pick(failed) or (not failed[me] and not _G.BribeNoPay and me or nil)
+        if not payer then
+            SetStatus("No account could pay the spy")
+            break
+        end
+        if payer == me then
+            SetStatus("Bribing the spy (" .. me .. ")")
+            DoBribe()
+        else
+            SetStatus("Asking " .. payer .. " to pay the spy")
+            BribePay.Ask(payer)
+        end
+        task.wait(1)
+        BribeCache = nil
+        local after = GetBribeStatus()
+        if after ~= nil and (after == -1 or after == 5 or after > before) then
+            BribePay.Pays[payer] = (BribePay.Pays[payer] or 0) + 1
+        else
+            failed[payer] = true
         end
     end
 end
@@ -8756,6 +8878,7 @@ end
 
 Window:OnDestroy(function()
     _G.SiliconHub_BuildToken = nil
+    _G.SiliconHub_BribeToken = nil
     ConfigKeys.SaveLocked = true
     DestroyInfoUI(true)
     _G.AutoLeviathanFull = false
@@ -9181,6 +9304,16 @@ local RefreshButton = TeamSection:AddButton({
     end,
 })
 ButtonKeys[#ButtonKeys + 1] = { element = RefreshButton, key = "refresh.btn" }
+local BribeSection = Tabs.Status:AddSection(T("sec.bribe"))
+SectionKeys[#SectionKeys + 1] = { element = BribeSection, key = "sec.bribe" }
+BribeSection:AddToggle("bribe.nopay", {
+    Title = T("bribe.nopay"),
+    Default = _G.BribeNoPay,
+    Callback = function(State)
+        _G.BribeNoPay = State and true or false
+        SaveConfig()
+    end,
+})
 task.spawn(function()
     while true do
         task.wait(5)
