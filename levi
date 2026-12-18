@@ -107,6 +107,9 @@ T, ModeDisplay = (function()
         ["craft.miss.item"] = { en = "Missing {k} ({a}/{b})", th = "ขาด {k} ({a}/{b})" },
         ["craft.miss.progress"] = { en = "Missing progress {k} ({a}/{b})", th = "ยังทำไม่ครบ {k} ({a}/{b})" },
         ["craft.quality"] = { en = "Scroll Quality", th = "ระดับของ Scroll" },
+        ["craft.amount"] = { en = "Scrolls to Craft", th = "จำนวน Scroll ที่จะคราฟ" },
+        ["craft.amount.all"] = { en = "Unlimited", th = "ไม่จำกัด" },
+        ["craft.amount.done"] = { en = "Crafted {n}/{n}, Auto Craft stopped", th = "คราฟครบ {n}/{n} แล้ว หยุดคราฟออโต้" },
         ["craft.quality.desc"] = { en = "Auto craft scrolls when materials ready", th = "คราฟ Scroll ออโต้เมื่อวัตถุดิบครบ" },
         ["webhook.send.fruit"] = { en = "Fruit Obtained (Legendary / Mythical)", th = "ส่งเมื่อได้ผลไม้ (Legendary / Mythical)" },
         ["craft.roll"] = { en = "Auto Roll Fruit", th = "สุ่มผลไม้ออโต้" },
@@ -462,6 +465,7 @@ if _G.IgniteLantern == nil then _G.IgniteLantern = false end
 if _G.TeleportEnchantNPC == nil then _G.TeleportEnchantNPC = false end
 if _G.AutoCraftScrolls == nil then _G.AutoCraftScrolls = false end
 if _G.CraftQuality == nil then _G.CraftQuality = "None" end
+if tonumber(_G.CraftAmount) == nil then _G.CraftAmount = 0 end
 if _G.AutoUnlockMythical == nil then _G.AutoUnlockMythical = false end
 if _G.AutoEnchantOnHeart == nil then _G.AutoEnchantOnHeart = false end
 if _G.EnchantWeaponType == nil then _G.EnchantWeaponType = "Sword" end
@@ -846,6 +850,7 @@ local ConfigKeys = {
     "CruiseReturn",
     "AutoCraftScrolls",
     "CraftQuality",
+    "CraftAmount",
     "AutoUnlockMythical",
     "AutoEnchantOnHeart",
     "EnchantWeaponType",
@@ -8583,10 +8588,32 @@ task.spawn(function()
                         CraftStatus = TranslateStatus("Recipe not found: " .. target.Key)
                         return
                     end
+                    local limit = tonumber(_G.CraftAmount) or 0
+                    local made = _G.SiliconHub_CraftMade or 0
+                    if limit > 0 and made >= limit then
+                        _G.AutoCraftScrolls = false
+                        SaveConfig()
+                        if _G.SiliconHub_AutoCraftScrollsToggle then
+                            pcall(function()
+                                _G.SiliconHub_AutoCraftScrollsToggle:SetValue(false)
+                            end)
+                        end
+                        CraftStatus = target.Label .. ": " .. T("craft.amount.done"):gsub("{n}", tostring(limit))
+                        return
+                    end
                     local okC, miss = CheckCraftRecipe(r, Etc, CraftQualityList.GetProgressView(Prog, Etc))
                     if okC then
+                        local before = CraftQualityList.GetCount(Prog, Etc, target.Key)
                         TryCraft(target.Key)
+                        task.wait(1.5)
+                        local Etc2, Prog2 = GetCraftData()
+                        local after = Etc2 and Prog2 and CraftQualityList.GetCount(Prog2, Etc2, target.Key)
+                        if not before or not after or after > before then
+                            made = made + 1
+                            _G.SiliconHub_CraftMade = made
+                        end
                         CraftStatus = TranslateStatus(target.Label .. ": crafted")
+                            .. (limit > 0 and (" (" .. made .. "/" .. limit .. ")") or "")
                     else
                         CraftStatus = TranslateStatus(target.Label .. ": " .. miss)
                     end
@@ -10075,6 +10102,9 @@ do
         Description = T("craft.auto.desc"),
         Default = _G.AutoCraftScrolls,
         Callback = function(State)
+            if State and not _G.AutoCraftScrolls then
+                _G.SiliconHub_CraftMade = 0
+            end
             _G.AutoCraftScrolls = State
             SaveConfig()
         end,
@@ -10087,7 +10117,28 @@ do
         Default = _G.CraftQuality,
         Multi = false,
         Callback = function(Value)
+            if _G.CraftQuality ~= (Value or "None") then
+                _G.SiliconHub_CraftMade = 0
+            end
             _G.CraftQuality = Value or "None"
+            SaveConfig()
+        end,
+    })
+    local CraftAmountValues = { T("craft.amount.all") }
+    for amount = 1, 10 do
+        CraftAmountValues[#CraftAmountValues + 1] = tostring(amount)
+    end
+    Tabs.Extra:AddDropdown("craft.amount", {
+        Title = T("craft.amount"),
+        Values = CraftAmountValues,
+        Default = (tonumber(_G.CraftAmount) or 0) > 0 and tostring(_G.CraftAmount) or T("craft.amount.all"),
+        Multi = false,
+        Callback = function(Value)
+            local amount = tonumber(Value) or 0
+            if amount ~= (tonumber(_G.CraftAmount) or 0) then
+                _G.SiliconHub_CraftMade = 0
+            end
+            _G.CraftAmount = amount
             SaveConfig()
         end,
     })
